@@ -9,6 +9,11 @@ const GLOW: Record<Tone, string> = {
   blue: "from-accent-blue",
 };
 
+/** Two-column card grid. With an odd count, the first card spans both columns so the grid ends without a gap. */
+export function projectGridClass(count: number) {
+  return `grid gap-6 md:grid-cols-2 ${count % 2 === 1 ? "md:[&>*:first-child]:col-span-2" : ""}`;
+}
+
 export default function ProjectCard({
   project,
   tone,

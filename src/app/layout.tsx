@@ -6,6 +6,9 @@ import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import RevealObserver from "@/components/RevealObserver";
 import { profile } from "@/content/profile";
+import { pageMetadata } from "@/lib/metadata";
+import { searchItems } from "@/lib/search-items";
+import { siteDescription, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const brandFont = Geist({
@@ -22,13 +25,15 @@ const brandFont = Geist({
 const motionGate = `if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('motion-ok');window.__motionFailsafe=setTimeout(function(){d.classList.remove('motion-ok')},4000)}`;
 
 export const metadata: Metadata = {
-  // Set metadataBase once a domain is live so social cards resolve absolute URLs.
+  // Social cards and canonical URLs resolve against this. See src/lib/site.ts.
+  metadataBase: new URL(siteUrl),
   title: {
     default: profile.name,
     template: `%s · ${profile.name}`,
   },
-  description:
-    "Nakul Iyer — Computer Engineering student at Purdue University. Undergraduate researcher in computer vision and generative models, EPICS design lead, and software developer at Hack the Future.",
+  // Defaults for any page that sets none (such as the 404 page). No path, so
+  // no canonical URL: each page sets its own.
+  ...pageMetadata({ description: siteDescription }),
 };
 
 export default function RootLayout({
@@ -41,7 +46,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: motionGate }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <Nav />
+        <Nav searchItems={searchItems} />
         <main className="flex-1">{children}</main>
         <Footer />
         <RevealObserver />

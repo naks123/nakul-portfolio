@@ -27,30 +27,48 @@ src/
 │   ├── experience/          # /experience  roles, full bullets
 │   ├── projects/            # /projects    cards
 │   │   └── [slug]/          # /projects/:slug  detail, statically generated
+│   ├── now/                 # /now         what I'm working on right now
 │   ├── about/               # /about       education, skills, contact
+│   ├── opengraph-image.tsx  # social preview card (each route has its own)
+│   ├── sitemap.ts           # /sitemap.xml, built from navigation + projects
+│   ├── robots.ts            # /robots.txt
 │   ├── not-found.tsx
 │   └── globals.css          # design tokens, base styles, motion
 ├── components/              # presentational, no data of their own
+│   └── CommandMenu.tsx      # ⌘K / Ctrl+K jump menu
 ├── content/                 # the only place site content lives
 │   ├── profile.ts
 │   ├── experience.ts
-│   ├── projects.ts
+│   ├── projects.ts          # optional repo, demo, and screenshots per project
+│   ├── now.ts               # the /now page; update `updated` when it changes
 │   ├── education.ts
 │   ├── skills.ts
-│   └── navigation.ts        # header + footer links
-└── lib/github.ts            # data for the GitHub hover card (revalidates hourly)
+│   └── navigation.ts        # header + footer links (and the sitemap)
+└── lib/
+    ├── github.ts            # data for the GitHub hover card (revalidates hourly)
+    ├── site.ts              # public site URL
+    ├── metadata.ts          # per-page title, description, canonical, social tags
+    ├── og.tsx               # shared renderer for social preview cards
+    └── search-items.ts      # what the jump menu lists, built from content
 ```
 
 **Content lives in `src/content`, never in components or pages.** Editing the
 site means editing a typed object there. Adding a project to `projects.ts` gives
-it a card and its own statically generated `/projects/[slug]` page with no other
-changes.
+it a card, its own statically generated `/projects/[slug]` page, a social
+preview card, a sitemap entry, and a jump-menu entry, with no other changes.
+Screenshots go in `public/projects/<slug>/`; list each in the project's
+`images` with its real width and height. The first one leads the page.
+
+The Now page is `src/content/now.ts`: edit its items and change `updated` to
+the current month whenever it changes.
 
 ## Design system
 
 Dark-first, restrained. Every visual value is a token at the top of
 `src/app/globals.css`; change it there and every component follows. Don't put
-hex values or one-off sizes in components.
+hex values or one-off sizes in components. One exception: `src/lib/og.tsx`
+(the social preview cards) repeats the colors as hex, because `ImageResponse`
+can't read CSS variables. Update it if the palette changes.
 
 - **Color.** True black background; text in white at 100 / 70 / 50%
   (`ink`, `ink-muted`, `ink-subtle`; all pass AA on black). Accents are yellow,
@@ -80,11 +98,16 @@ const brandFont = Manrope({ subsets: ["latin"], variable: "--font-brand", displa
 ## Resume
 
 `public/Iyer_Nakul.pdf` is linked from the home page, the About page, and the
-footer. To update it, replace the file in place — the filename has no date in
+footer. To update it, replace the file in place. The filename has no date in
 it so no links need to change.
 
 ## Deploy
 
-Deploys to Vercel as-is. Nothing in the app needs a server, so it can also be
-exported as static files: uncomment `output: "export"` in `next.config.ts` and
-`npm run build` writes `./out`.
+Deploys to Vercel as-is. Canonical URLs, the sitemap, and social previews use
+Vercel's production URL automatically. Once a custom domain is live, set
+`NEXT_PUBLIC_SITE_URL` (e.g. `https://example.com`) in the Vercel project's
+environment variables so they use it instead.
+
+Nothing in the app needs a server, so it can also be exported as static files:
+uncomment `output: "export"` and `images: { unoptimized: true }` in
+`next.config.ts`, and `npm run build` writes `./out`.

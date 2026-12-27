@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Container from "@/components/Container";
 import Pill from "@/components/Pill";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description: "This page doesn't exist. Head back to the home page.",
+};
 
 export default function NotFound() {
   return (

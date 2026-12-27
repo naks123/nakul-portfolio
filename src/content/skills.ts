@@ -13,7 +13,6 @@ export const skills: SkillGroup[] = [
       "JavaScript",
       "HTML/CSS",
       "LaTeX",
-      "React",
       "SQL",
       "MATLAB",
     ],
@@ -21,6 +20,7 @@ export const skills: SkillGroup[] = [
   {
     label: "Libraries",
     items: [
+      "React",
       "Tidyverse",
       "ggplot",
       "jsPsych",
@@ -41,7 +41,7 @@ export const skills: SkillGroup[] = [
       "MongoDB",
       "Docker",
       "Claude Code",
-      "CodeX",
+      "Codex",
       "Jira",
     ],
   },

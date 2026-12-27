@@ -62,7 +62,7 @@ export default function Timeline({ items }: { items: Experience[] }) {
                 <span className="mx-2" aria-hidden="true">
                   ·
                 </span>
-                {item.start} — {item.end}
+                {item.start} – {item.end}
               </p>
               <h3 className="mt-4 text-h3 font-medium">{item.role}</h3>
               <p className={`mt-3 text-lead ${lit ? "text-ink-muted" : ""}`}>{item.org}</p>

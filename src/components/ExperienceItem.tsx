@@ -24,7 +24,7 @@ export default function ExperienceItem({
       <div className="flex items-center gap-4">
         <AccentMark tone={tone} />
         <p className="text-label text-ink-subtle uppercase">
-          {item.start} — {item.end}
+          {item.start} – {item.end}
         </p>
       </div>
 
