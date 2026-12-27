@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import CommandMenu, { type CommandItem } from "@/components/CommandMenu";
 import Container from "@/components/Container";
 import { pillClass } from "@/components/Pill";
 import { navigation } from "@/content/navigation";
 import { profile } from "@/content/profile";
 
-export default function Nav() {
+export default function Nav({ searchItems }: { searchItems: CommandItem[] }) {
   const pathname = usePathname();
 
   return (
@@ -19,7 +20,7 @@ export default function Nav() {
 
         {/* Phones: wraps to its own row under the name and Contact pill. */}
         <nav aria-label="Main" className="order-last w-full sm:order-none sm:w-auto">
-          <ul className="flex flex-wrap gap-x-7 gap-y-2">
+          <ul className="flex flex-wrap gap-x-4 gap-y-2 sm:gap-x-7">
             {navigation.map(({ href, label }) => {
               const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -42,9 +43,12 @@ export default function Nav() {
           </ul>
         </nav>
 
-        <a href={`mailto:${profile.email}`} className={pillClass("solid", "sm")}>
-          Contact
-        </a>
+        <div className="flex items-center gap-2">
+          <CommandMenu items={searchItems} />
+          <a href={`mailto:${profile.email}`} className={pillClass("solid", "sm")}>
+            Contact
+          </a>
+        </div>
       </Container>
     </header>
   );

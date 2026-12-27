@@ -5,12 +5,14 @@ import TagList from "@/components/TagList";
 import { education } from "@/content/education";
 import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
     "Education, coursework, technical skills, and contact details for Nakul Iyer.",
-};
+  path: "/about",
+});
 
 const contact = [
   { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
@@ -40,7 +42,7 @@ export default function AboutPage() {
               <p className="mt-2 text-lead text-ink-muted">{education.degree}</p>
             </div>
             <p className="shrink-0 text-ink-muted">
-              {education.start} — {education.end} · {education.location}
+              {education.start} – {education.end} · {education.location}
             </p>
           </div>
           <div className="mt-8 border-t border-line pt-8">

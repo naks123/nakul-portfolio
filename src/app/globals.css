@@ -211,3 +211,28 @@
     transform: translate3d(-50%, 0, 0);
   }
 }
+
+/* ─────────────────────────── Jump menu (⌘K) ─────────────────────────── */
+
+@layer components {
+  .command-menu::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Keep the page from scrolling behind the open menu. */
+  html:has(.command-menu[open]) {
+    overflow: hidden;
+  }
+
+  .motion-ok .command-menu[open] {
+    animation: command-menu-in 180ms var(--ease-out-soft);
+  }
+}
+
+@keyframes command-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}

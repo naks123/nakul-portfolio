@@ -4,12 +4,14 @@ import Container from "@/components/Container";
 import ExperienceItem from "@/components/ExperienceItem";
 import PageHeader from "@/components/PageHeader";
 import { experience } from "@/content/experience";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Experience",
   description:
     "Research and software roles at Purdue VIP, Purdue EPICS, and Hack the Future.",
-};
+  path: "/experience",
+});
 
 export default function ExperiencePage() {
   return (

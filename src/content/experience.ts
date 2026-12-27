@@ -16,7 +16,7 @@ export const experience: Experience[] = [
     end: "Present",
     summary: "Multimodal deepfake detection for live video calls.",
     bullets: [
-      "Developing a real-time multimodal deep learning pipeline that combines four signal types — facial, speech, lip synchronization, and acoustic features — to detect manipulated media in live video calls.",
+      "Developing a real-time multimodal deep learning pipeline that combines four signal types (facial, speech, lip synchronization, and acoustic features) to detect manipulated media in live video calls.",
       "Benchmarking audio and video deepfake models on three public datasets and benchmarks, including RTCFake, VCF, and FakeAVCeleb, using Slurm and NVIDIA GPUs on Purdue's Gilbreth cluster to test robustness against compression, packet loss, and noise suppression.",
     ],
   },

@@ -1,10 +1,11 @@
+import type { Metadata } from "next";
 import { TONES } from "@/components/AccentMark";
 import Container from "@/components/Container";
 import GitHubPreview from "@/components/GitHubPreview";
 import HeroBlobs from "@/components/HeroBlobs";
 import Marquee from "@/components/Marquee";
 import Pill from "@/components/Pill";
-import ProjectCard from "@/components/ProjectCard";
+import ProjectCard, { projectGridClass } from "@/components/ProjectCard";
 import SocialLinks from "@/components/SocialLinks";
 import SplitWords from "@/components/SplitWords";
 import Timeline from "@/components/Timeline";
@@ -12,6 +13,10 @@ import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { skills } from "@/content/skills";
+import { pageMetadata } from "@/lib/metadata";
+import { siteDescription } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata({ description: siteDescription, path: "/" });
 
 // Oldest first, so the numbered sequence reads as a timeline.
 const byStart = (s: string) => Date.parse(`1 ${s}`);
@@ -65,7 +70,7 @@ export default function Home() {
           <h2 data-reveal="words" className="text-h2 font-medium">
             <SplitWords text="Selected projects" />
           </h2>
-          <div className="mt-12 grid gap-6 sm:mt-16 md:grid-cols-2">
+          <div className={`mt-12 sm:mt-16 ${projectGridClass(projects.length)}`}>
             {projects.map((project, i) => (
               <ProjectCard
                 key={project.slug}
