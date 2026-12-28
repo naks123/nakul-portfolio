@@ -207,7 +207,7 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
                 <span className="flex items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className={`size-1.5 rounded-full ${selected ? "bg-accent-yellow" : "bg-line-strong"}`}
+                    className={`size-1.5 rounded-full ${selected ? "bg-accent" : "bg-line-strong"}`}
                   />
                   {item.label}
                   {isInternal(item.href) ? null : <span aria-hidden="true">↗</span>}

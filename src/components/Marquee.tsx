@@ -7,7 +7,7 @@ function Asterisk() {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-[0.7em] shrink-0 text-accent-yellow"
+      className="size-[0.7em] shrink-0 text-accent"
       fill="none"
       stroke="currentColor"
       strokeWidth="3.2"

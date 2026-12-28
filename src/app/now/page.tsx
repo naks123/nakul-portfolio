@@ -37,7 +37,7 @@ export default function NowPage() {
               {item.href ? (
                 <Link
                   href={item.href}
-                  className="mt-5 inline-block text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent-yellow"
+                  className="mt-5 inline-block text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent"
                 >
                   {item.linkLabel ?? "More"} →
                 </Link>

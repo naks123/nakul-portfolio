@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
+import Figures from "@/components/Figures";
+import LiveDemo from "@/components/LiveDemo";
 import Pill from "@/components/Pill";
 import SplitWords from "@/components/SplitWords";
 import TagList from "@/components/TagList";
@@ -78,6 +80,8 @@ export default async function ProjectPage({ params }: Params) {
           ) : null}
         </header>
 
+        {project.liveDemo ? <LiveDemo demo={project.liveDemo} name={project.name} /> : null}
+
         {lead ? (
           <figure data-reveal className="mb-6 overflow-hidden rounded-card border border-line bg-surface">
             <Image
@@ -99,8 +103,10 @@ export default async function ProjectPage({ params }: Params) {
           <ul className="flex flex-col gap-5">
             {project.bullets.map((bullet) => (
               <li key={bullet} className="flex gap-4 text-ink-muted">
-                <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent-yellow" />
-                <span className="max-w-3xl">{bullet}</span>
+                <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent" />
+                <span className="max-w-3xl">
+                  <Figures text={bullet} />
+                </span>
               </li>
             ))}
           </ul>

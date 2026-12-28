@@ -88,7 +88,7 @@ export default function AboutPage() {
                 <dd>
                   <a
                     href={row.href}
-                    className="text-lead break-all text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent-yellow sm:break-normal"
+                    className="text-lead break-all text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent sm:break-normal"
                     {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   >
                     {row.value}

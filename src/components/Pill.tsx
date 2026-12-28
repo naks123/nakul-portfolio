@@ -6,7 +6,7 @@ const BASE =
   "inline-flex items-center justify-center gap-2 rounded-pill font-medium whitespace-nowrap transition-colors duration-(--duration-hover) ease-out-soft";
 
 const VARIANT: Record<Variant, string> = {
-  solid: "bg-ink text-bg hover:bg-accent-yellow",
+  solid: "bg-ink text-bg hover:bg-accent",
   outline: "border border-line-strong text-ink hover:border-ink hover:bg-surface-2",
 };
 

@@ -15,9 +15,12 @@
   --color-ink-subtle: rgba(255, 255, 255, 0.5); /* 5.3:1 on black, AA */
   --color-line: rgba(255, 255, 255, 0.12);
   --color-line-strong: rgba(255, 255, 255, 0.28);
-  --color-accent-yellow: #fbff3e; /* 18:1: the only accent safe for text and focus */
+  --color-accent-yellow: #fbff3e; /* decoration: blobs, glows, dots */
   --color-accent-red: #ff4d3d; /* decoration only */
   --color-accent-blue: #3b4dff; /* decoration only: ~3:1 on black, too low for text */
+  /* Interactive accent: focus rings, active and hover underlines, button
+     hover fills, selection. Must reach 4.5:1 against bg and surfaces. */
+  --color-accent: #fbff3e; /* 18:1 on black */
 
   /* Contribution heatmap in the GitHub hover card: empty, then up to yellow. */
   --color-gh-0: rgba(255, 255, 255, 0.08);
@@ -68,6 +71,35 @@
   --duration-reveal: 800ms;
   --duration-hover: 400ms;
   --stagger: 90ms;
+  --shadow-pop: 0 30px 80px -20px rgba(0, 0, 0, 0.9); /* floating cards */
+  --backdrop: rgba(0, 0, 0, 0.7); /* behind the jump menu */
+}
+
+/* Light theme: the warm palette from the earlier single-page design. Set by
+   the theme script in layout.tsx (data-theme="light"); dark is the default.
+   Unlayered like :root, so it wins over the @theme defaults. Text tokens all
+   pass WCAG AA on bg, surface, and surface-2. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f7f3ec;
+  --color-surface: #efe9dc;
+  --color-surface-2: #e6decc;
+  --color-ink: #2a1f1a; /* 14.5:1 on bg */
+  --color-ink-muted: #5a4a40; /* 7.6:1 */
+  --color-ink-subtle: #6e5e53; /* 5.6:1 on bg, 4.6:1 on surface-2 */
+  --color-line: rgba(42, 31, 26, 0.12);
+  --color-line-strong: rgba(42, 31, 26, 0.3);
+  --color-accent-yellow: #ffb370; /* warm */
+  --color-accent-red: #b8e6d2; /* fresh */
+  --color-accent-blue: #a8b5ff; /* cool */
+  --color-accent: #9a4700; /* 5.8:1 on bg; cream text on it is 5.8:1 too */
+  --color-gh-0: rgba(42, 31, 26, 0.08);
+  --color-gh-1: #f6d3ae;
+  --color-gh-2: #f2b276;
+  --color-gh-3: #d9873e;
+  --color-gh-4: #9a4700;
+  --shadow-pop: 0 30px 80px -20px rgba(42, 31, 26, 0.35);
+  --backdrop: rgba(42, 31, 26, 0.35);
 }
 
 /* ────────────────────────────── Base ────────────────────────────── */
@@ -88,19 +120,19 @@
   }
 
   ::selection {
-    background: var(--color-accent-yellow);
-    color: #000000;
+    background: var(--color-accent);
+    color: var(--color-bg);
   }
 
-  /* Yellow is the resting outline color everywhere, not just on focus:
+  /* The accent is the resting outline color everywhere, not just on focus:
      `transition-colors` also animates outline-color, so without this the
      ring would fade in from gray over --duration-hover instead of snapping. */
   * {
-    outline-color: var(--color-accent-yellow);
+    outline-color: var(--color-accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent-yellow);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 }
@@ -157,6 +189,17 @@
     border-radius: 9999px;
     filter: blur(var(--blob-blur));
     mix-blend-mode: screen;
+  }
+  /* Set for one frame by ThemeToggle so the switch doesn't half-fade. */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+
+  /* Screen only lightens, so on cream the blobs would vanish; multiply darkens. */
+  html[data-theme="light"] .blob {
+    mix-blend-mode: multiply;
   }
   .motion-ok .blob {
     animation: blob-drift var(--blob-duration, 24s) ease-in-out infinite alternate;
@@ -216,7 +259,7 @@
 
 @layer components {
   .command-menu::backdrop {
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--backdrop);
     backdrop-filter: blur(6px);
   }
 

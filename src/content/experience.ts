@@ -14,10 +14,11 @@ export const experience: Experience[] = [
     role: "Undergraduate Researcher",
     start: "Aug 2026",
     end: "Present",
-    summary: "Multimodal deepfake detection for live video calls.",
+    summary: "Deepfake detection for live video calls: benchmarking audio and video detectors at scale.",
     bullets: [
-      "Developing a real-time multimodal deep learning pipeline that combines four signal types (facial, speech, lip synchronization, and acoustic features) to detect manipulated media in live video calls.",
-      "Benchmarking audio and video deepfake models on three public datasets and benchmarks, including RTCFake, VCF, and FakeAVCeleb, using Slurm and NVIDIA GPUs on Purdue's Gilbreth cluster to test robustness against compression, packet loss, and noise suppression.",
+      "Wrote one adapter that runs 5 published audio anti-spoofing models (AASIST, SSL-AASIST, SLS, Nes2Net-X, XLSR-Mamba) across 5 datasets, producing 201,670 clip scores with 0 failures. SLS led at 0.978 AUC on In-the-Wild, but on the soundtracks of 2 video datasets every model fell to 0.54 to 0.64, and SLS flagged 80% to 86% of real video soundtracks as fake.",
+      "Ran the AltFreezing video detector (CVPR 2023) on 3 face-swap datasets: 0.9996 AUC on UADFV but 0.774 on Celeb-DF v1. Showed that the authors' 0.04 cutoff flags 53% to 92% of real videos as fake (balanced cutoffs sit at 0.27 to 0.55) and that it takes 14 to 31 seconds per clip, far from real time for a video call.",
+      "Wrote readers for most of the team's datasets, including FakeAVCeleb, ForgeryNet, UADFV, Celeb-DF v1, and FaceForensics++, and ran a 1,000-video baseline where my lip-sync rule scored 0.62 AUC, matching the downloaded voice model (0.60) and beating the face model (0.47), though both report about 99% on their own test data. Ran the GPU work as Slurm jobs on A100s on Purdue's Gilbreth cluster.",
     ],
   },
   {

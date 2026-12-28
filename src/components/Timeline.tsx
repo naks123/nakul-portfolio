@@ -48,7 +48,7 @@ export default function Timeline({ items }: { items: Experience[] }) {
             <span
               aria-hidden="true"
               className={`mt-[0.35rem] ml-[0.4rem] block size-2.5 rounded-full transition-colors duration-(--duration-hover) ${
-                active === i ? "bg-accent-yellow" : "bg-line-strong"
+                active === i ? "bg-accent" : "bg-line-strong"
               }`}
             />
 

@@ -17,6 +17,10 @@ const brandFont = Geist({
   display: "swap",
 });
 
+// Runs before paint so a visitor who chose the light theme never sees a dark
+// flash. Dark is the default; see ThemeToggle.
+const themeGate = `try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
+
 // Runs before paint. Motion styles only apply under .motion-ok, so visitors
 // who prefer reduced motion (or have JS off) see everything, statically.
 // Failsafe: if the app bundle never loads, RevealObserver can't reveal
@@ -40,9 +44,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // The motion gate adds a class to <html> before React hydrates.
+    // The theme and motion gates change <html> before React hydrates.
     <html lang="en" className={brandFont.variable} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeGate }} />
         <script dangerouslySetInnerHTML={{ __html: motionGate }} />
       </head>
       <body className="flex min-h-screen flex-col">
