@@ -1,3 +1,4 @@
+import HoverCard from "@/components/HoverCard";
 import { profile } from "@/content/profile";
 
 /* Brand marks from simple-icons (24x24), mail from Material Symbols. */
@@ -22,8 +23,8 @@ const LINK_CLASS = {
   // Hero: each icon in a round outlined button.
   circle:
     "flex size-12 items-center justify-center rounded-full border border-line text-ink-muted transition-colors duration-(--duration-hover) hover:border-line-strong hover:bg-surface hover:text-ink",
-  // Footer: bare icons.
-  plain: "block text-ink-muted transition-colors duration-(--duration-hover) hover:text-ink",
+  // Footer: bare icons, with padding for a 44px target.
+  plain: "-m-2.5 block p-2.5 text-ink-muted transition-colors duration-(--duration-hover) hover:text-ink",
 } as const;
 
 export default function SocialLinks({
@@ -42,37 +43,26 @@ export default function SocialLinks({
       {links.map(({ key, label, href }) => {
         const preview = key === "github" ? githubPreview : null;
 
-        return (
-          <li key={key} className={preview ? "group relative" : undefined}>
-            <a
-              href={href}
-              aria-label={label}
-              title={preview ? undefined : label}
-              {...(key === "mail"
-                ? {}
-                : { target: "_blank", rel: "noopener noreferrer" })}
-              className={LINK_CLASS[variant]}
-            >
-              <svg
-                role="img"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width={size}
-                height={size}
-                fill="currentColor"
-              >
-                <path d={ICONS[key]} />
-              </svg>
-            </a>
+        const link = (
+          <a
+            href={href}
+            aria-label={label}
+            title={preview ? undefined : label}
+            {...(key === "mail" ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+            className={LINK_CLASS[variant]}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="currentColor">
+              <path d={ICONS[key]} />
+            </svg>
+          </a>
+        );
 
-            {preview ? (
-              // pt-3 (not margin) bridges the gap, so moving the pointer from
-              // the icon into the card doesn't cross dead space and close it.
-              <div className="invisible absolute top-full left-0 z-30 hidden pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 md:block">
-                {preview}
-              </div>
-            ) : null}
-          </li>
+        return preview ? (
+          <HoverCard key={key} trigger={link}>
+            {preview}
+          </HoverCard>
+        ) : (
+          <li key={key}>{link}</li>
         );
       })}
     </ul>

@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { experienceAnchor } from "@/components/ExperienceItem";
+import Figures from "@/components/Figures";
 import type { Experience } from "@/content/experience";
 
-/* Numbered 01/02/03 sequence. The step crossing mid-screen is "active": its
-   dot turns yellow and the other steps dim. Until the visitor scrolls (and
-   without JavaScript) every step is fully lit. Dimmed text stays at 50%
-   white, which still meets AA contrast on black. */
+/* Roles in the order given (most recent first). The dot of the step crossing
+   mid-screen fills with the accent color. Text never dims, so every role stays
+   readable while the visitor scrolls. */
 export default function Timeline({ items }: { items: Experience[] }) {
   const [active, setActive] = useState<number | null>(null);
   const steps = useRef<(HTMLLIElement | null)[]>([]);
@@ -28,49 +30,57 @@ export default function Timeline({ items }: { items: Experience[] }) {
   }, []);
 
   return (
-    <ol className="relative mt-16 sm:mt-20">
-      <span aria-hidden="true" className="absolute top-4 bottom-4 left-[0.7rem] w-px bg-line" />
+    <ol className="mt-12 sm:mt-16">
+      {items.map((item, i) => (
+        <li
+          key={item.org}
+          ref={(el) => {
+            steps.current[i] = el;
+          }}
+          data-step={i}
+          data-reveal
+          style={{ "--reveal-index": i } as React.CSSProperties}
+          className="group/step relative grid grid-cols-[0.75rem_1fr] gap-x-5 pb-14 last:pb-0 sm:gap-x-10 sm:pb-16"
+        >
+          {/* Runs from this dot to the next, so the last role has none. */}
+          <span
+            aria-hidden="true"
+            className="absolute top-6 -bottom-0.5 left-[0.34375rem] w-px bg-line group-last/step:hidden"
+          />
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 block size-3 rounded-full border-2 transition-colors duration-(--duration-hover) ${
+              active === i ? "border-accent bg-accent" : "border-line-strong"
+            }`}
+          />
 
-      {items.map((item, i) => {
-        const lit = active === null || active === i;
-
-        return (
-          <li
-            key={item.org}
-            ref={(el) => {
-              steps.current[i] = el;
-            }}
-            data-step={i}
-            data-reveal
-            style={{ "--reveal-index": i } as React.CSSProperties}
-            className="relative grid grid-cols-[1.5rem_1fr] gap-x-6 pb-16 last:pb-0 sm:gap-x-10 sm:pb-20"
-          >
-            <span
-              aria-hidden="true"
-              className={`mt-[0.35rem] ml-[0.4rem] block size-2.5 rounded-full transition-colors duration-(--duration-hover) ${
-                active === i ? "bg-accent-yellow" : "bg-line-strong"
-              }`}
-            />
-
-            <div
-              className={`transition-colors duration-(--duration-hover) ${
-                lit ? "text-ink" : "text-ink-subtle"
-              }`}
-            >
-              <p className="text-label uppercase tabular-nums">
-                {String(i + 1).padStart(2, "0")}
-                <span className="mx-2" aria-hidden="true">
-                  ·
-                </span>
-                {item.start} – {item.end}
-              </p>
-              <h3 className="mt-4 text-h3 font-medium">{item.role}</h3>
-              <p className={`mt-3 text-lead ${lit ? "text-ink-muted" : ""}`}>{item.org}</p>
-              <p className={`mt-2 max-w-2xl ${lit ? "text-ink-muted" : ""}`}>{item.summary}</p>
+          {/* From lg up: role on the left, what came of it on the right. */}
+          <div className="lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-x-16">
+            <p className="text-label text-ink-subtle uppercase tabular-nums lg:col-span-2">
+              {item.start} – {item.end}
+            </p>
+            <div className="mt-4">
+              <h3 className="text-h3 font-medium">
+                <Link
+                  href={`/experience#${experienceAnchor(item)}`}
+                  className="underline decoration-line-strong decoration-1 underline-offset-[0.2em] transition-colors duration-(--duration-hover) hover:decoration-accent pointer-coarse:-my-2 pointer-coarse:inline-block pointer-coarse:py-2"
+                >
+                  {item.role}
+                </Link>
+              </h3>
+              <p className="mt-3 text-lead text-ink-muted">{item.org}</p>
             </div>
-          </li>
-        );
-      })}
+            <div className="mt-3 max-w-measure text-ink-muted lg:mt-5">
+              <p>{item.summary}</p>
+              {item.highlight ? (
+                <p className="mt-3">
+                  <Figures text={item.highlight} />
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </li>
+      ))}
     </ol>
   );
 }

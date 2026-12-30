@@ -13,14 +13,14 @@ export default async function GitHubPreview() {
   if (!contributions) return null;
 
   return (
-    <div className="w-max rounded-[1.25rem] border border-line bg-surface p-5 text-left shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
+    <div className="w-max rounded-[1.25rem] border border-line bg-surface p-5 text-left shadow-(--shadow-pop)">
       <div className="mb-3 flex items-baseline justify-between gap-6 text-xs">
         <span className="font-medium text-ink">@{profile.githubUser}</span>
         <a
           href={profile.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-ink-muted underline underline-offset-4 transition-colors duration-(--duration-hover) hover:text-ink"
+          className="-my-1 inline-block py-1 text-ink-muted underline underline-offset-4 transition-colors duration-(--duration-hover) hover:text-ink"
         >
           View profile ↗
         </a>
@@ -33,13 +33,13 @@ export default async function GitHubPreview() {
           {pushes.map((push) => (
             <li
               key={push.repo}
-              className="flex items-baseline justify-between gap-6 py-1"
+              className="flex items-baseline justify-between gap-6"
             >
               <a
                 href={`https://github.com/${push.repo}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-ink hover:underline"
+                className="inline-block py-1 font-medium text-ink hover:underline"
               >
                 {push.repo.split("/")[1] ?? push.repo}
               </a>

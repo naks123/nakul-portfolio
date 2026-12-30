@@ -3,16 +3,17 @@ import Link from "next/link";
 type Variant = "solid" | "outline";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-pill font-medium whitespace-nowrap transition-colors duration-(--duration-hover) ease-out-soft";
+  "inline-flex items-center justify-center gap-2 rounded-pill font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-(--duration-hover) ease-out-soft motion-safe:active:scale-[0.97]";
 
 const VARIANT: Record<Variant, string> = {
-  solid: "bg-ink text-bg hover:bg-accent-yellow",
+  // The transparent border shows in forced-colors mode, where fills are dropped.
+  solid: "border border-transparent bg-ink text-bg hover:bg-accent",
   outline: "border border-line-strong text-ink hover:border-ink hover:bg-surface-2",
 };
 
 const SIZE = {
   md: "px-6 py-3 text-[0.9375rem]",
-  sm: "px-4 py-2 text-sm",
+  sm: "px-4 py-2 text-sm pointer-coarse:min-h-11",
 } as const;
 
 export function pillClass(variant: Variant = "solid", size: keyof typeof SIZE = "md") {

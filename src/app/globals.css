@@ -1,8 +1,13 @@
-@import "tailwindcss";
+/* Scan src only. The default also reads .agents/, which adds unused classes. */
+@import "tailwindcss" source("../");
+
+/* Room for an embedded app: wide enough and tall enough. A phone on its side
+   is wide but only about 390px tall, so it gets the phone version. */
+@custom-variant embed (@media (min-width: 40rem) and (min-height: 31rem));
 
 /* ─────────────────────────── Design tokens ───────────────────────────
-   Every color, type size, radius, and motion value lives here.
-   Change a value and every component that uses it follows. */
+   The palette, main type sizes, radii, and motion values. Change one and every
+   component that uses it follows. README.md lists where colors are repeated. */
 
 @theme {
   /* Color: true-black canvas, white text at three strengths, and three
@@ -15,9 +20,12 @@
   --color-ink-subtle: rgba(255, 255, 255, 0.5); /* 5.3:1 on black, AA */
   --color-line: rgba(255, 255, 255, 0.12);
   --color-line-strong: rgba(255, 255, 255, 0.28);
-  --color-accent-yellow: #fbff3e; /* 18:1: the only accent safe for text and focus */
+  --color-accent-yellow: #fbff3e; /* decoration: blobs, glows, dots */
   --color-accent-red: #ff4d3d; /* decoration only */
   --color-accent-blue: #3b4dff; /* decoration only: ~3:1 on black, too low for text */
+  /* Interactive accent: focus rings, active and hover underlines, button
+     hover fills, selection. Must reach 4.5:1 against bg and surfaces. */
+  --color-accent: #fbff3e; /* 18:1 on black */
 
   /* Contribution heatmap in the GitHub hover card: empty, then up to yellow. */
   --color-gh-0: rgba(255, 255, 255, 0.08);
@@ -30,7 +38,7 @@
   --text-display: clamp(3.5rem, 10vw, 7rem);
   --text-display--line-height: 0.92;
   --text-display--letter-spacing: -0.035em;
-  --text-h2: clamp(2.5rem, 6vw, 4.75rem);
+  --text-h2: clamp(2.5rem, 5vw, 4rem);
   --text-h2--line-height: 0.96;
   --text-h2--letter-spacing: -0.03em;
   --text-h3: clamp(1.625rem, 3vw, 2.5rem);
@@ -39,7 +47,10 @@
   --text-lead: clamp(1.25rem, 2vw, 1.625rem);
   --text-lead--line-height: 1.35;
   --text-lead--letter-spacing: -0.01em;
-  --text-body: 1.0625rem;
+  /* Multi-sentence paragraphs that carry a card on their own (Now, About). */
+  --text-prose: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-prose--line-height: 1.5;
+  --text-body: clamp(1rem, 0.976rem + 0.1vw, 1.0625rem);
   --text-body--line-height: 1.6;
   --text-label: 0.8125rem;
   --text-label--line-height: 1.3;
@@ -47,6 +58,7 @@
 
   /* Layout and shape. */
   --container-page: 80rem;
+  --container-measure: 38rem; /* longest comfortable line of body text: max-w-measure */
   --radius-card: 1.5rem;
   --radius-pill: 999px;
 
@@ -62,12 +74,41 @@
 }
 
 :root {
-  --space-section: clamp(5.5rem, 13vw, 10.5rem); /* vertical gap between sections */
+  --space-section: clamp(4.5rem, 9vw, 8rem); /* vertical gap between sections */
   --space-gutter: clamp(1.5rem, 4vw, 2.75rem); /* page side padding */
-  --blob-blur: clamp(22px, 3.4vw, 48px); /* scales with the hero blob stage */
-  --duration-reveal: 800ms;
-  --duration-hover: 400ms;
-  --stagger: 90ms;
+  --space-card: clamp(1.5rem, 5vw, 2.5rem); /* card padding: 24px phone, 40px desktop */
+  --duration-reveal: 500ms;
+  --duration-hover: 200ms;
+  --stagger: 50ms;
+  --shadow-pop: 0 30px 80px -20px rgba(0, 0, 0, 0.9); /* floating cards */
+  --backdrop: rgba(0, 0, 0, 0.7); /* behind the jump menu */
+}
+
+/* Light theme: the warm palette from the earlier single-page design. Set by
+   the theme script in layout.tsx (data-theme="light"); dark is the default.
+   Unlayered like :root, so it wins over the @theme defaults. Text tokens all
+   pass WCAG AA on bg, surface, and surface-2. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f7f3ec;
+  --color-surface: #efe9dc;
+  --color-surface-2: #e6decc;
+  --color-ink: #2a1f1a; /* 14.5:1 on bg */
+  --color-ink-muted: #5a4a40; /* 7.6:1 */
+  --color-ink-subtle: #6e5e53; /* 5.6:1 on bg, 4.6:1 on surface-2 */
+  --color-line: rgba(42, 31, 26, 0.12);
+  --color-line-strong: rgba(42, 31, 26, 0.38);
+  --color-accent-yellow: #ff9a45; /* warm */
+  --color-accent-red: #7fd6b2; /* fresh */
+  --color-accent-blue: #8496ff; /* cool */
+  --color-accent: #9a4700; /* 5.8:1 on bg; cream text on it is 5.8:1 too */
+  --color-gh-0: rgba(42, 31, 26, 0.07);
+  --color-gh-1: #edb67e;
+  --color-gh-2: #d98c48;
+  --color-gh-3: #bb6620;
+  --color-gh-4: #823a00;
+  --shadow-pop: 0 30px 80px -20px rgba(42, 31, 26, 0.35);
+  --backdrop: rgba(42, 31, 26, 0.28);
 }
 
 /* ────────────────────────────── Base ────────────────────────────── */
@@ -76,6 +117,27 @@
   html {
     color-scheme: dark;
     background: var(--color-bg);
+    /* Room for the sticky header, so focus and #anchors never land under it.
+       The header has two rows below lg and one row from lg up. */
+    scroll-padding-top: 8.5rem;
+    /* Keeps the page from shifting when the jump menu hides the scrollbar. */
+    scrollbar-gutter: stable;
+  }
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-top: 6.5rem;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* Fewer one-word last lines; ignored where unsupported. */
+  p,
+  li {
+    text-wrap: pretty;
   }
 
   body {
@@ -88,42 +150,47 @@
   }
 
   ::selection {
-    background: var(--color-accent-yellow);
-    color: #000000;
+    background: var(--color-accent);
+    color: var(--color-bg);
   }
 
-  /* Yellow is the resting outline color everywhere, not just on focus:
+  /* The accent is the resting outline color everywhere, not just on focus:
      `transition-colors` also animates outline-color, so without this the
      ring would fade in from gray over --duration-hover instead of snapping. */
   * {
-    outline-color: var(--color-accent-yellow);
+    outline-color: var(--color-accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent-yellow);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 }
 
 /* ───────────────────────────── Motion ─────────────────────────────
-   An inline script in layout.tsx adds .motion-ok to <html> only when the
-   visitor hasn't asked for reduced motion. Every rule that hides or moves
-   content is scoped under it, so with reduced motion or no JavaScript,
-   everything renders in its final state. */
+   Nothing is hidden by default, so a slow, printed, or no-JavaScript page
+   shows everything. An inline script in layout.tsx adds .motion-ok to <html>
+   only while the visitor hasn't asked for reduced motion, and every rule that
+   moves content is scoped under it. */
 
 @layer components {
-  /* Fade + rise when scrolled into view. RevealObserver adds .is-visible. */
-  .motion-ok [data-reveal] {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
-    transition:
-      opacity var(--duration-reveal) var(--ease-out-soft),
-      transform var(--duration-reveal) var(--ease-out-soft);
-    transition-delay: calc(var(--reveal-index, 0) * var(--stagger));
+  /* Large glyphs carry built-in left space, so big headings look indented
+     against cards and body text. Pull them back to the shared edge. */
+  .text-display,
+  .text-h2 {
+    margin-left: -0.05em;
   }
-  .motion-ok [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
+
+  /* Rise as it scrolls into view. RevealObserver arms only elements that start
+     below the fold. Opacity stays 1. An animation, not a transition, so
+     transition-colors utilities can't cancel it. */
+  .motion-ok [data-reveal].is-armed {
+    translate: 0 16px;
+  }
+  .motion-ok [data-reveal].is-armed.is-visible {
+    translate: none;
+    animation: reveal-rise var(--duration-reveal) var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--reveal-index, 0) * var(--stagger));
   }
 
   /* Headings: each word slides up out of its own mask. */
@@ -138,28 +205,51 @@
   .word {
     display: inline-block;
   }
-  .motion-ok [data-reveal="words"] {
-    opacity: 1;
-    transform: none;
+  .motion-ok [data-reveal="words"].is-armed,
+  .motion-ok [data-reveal="words"].is-armed.is-visible {
+    translate: none;
+    animation: none;
   }
-  .motion-ok [data-reveal="words"] .word {
-    transform: translate3d(0, 110%, 0);
-    transition: transform var(--duration-reveal) var(--ease-out-soft);
-    transition-delay: calc(var(--word-index, 0) * 70ms);
+  .motion-ok [data-reveal="words"].is-armed:not(.is-visible) .word {
+    translate: 0 110%;
   }
-  .motion-ok [data-reveal="words"].is-visible .word {
-    transform: none;
+  /* The h1 plays on first paint, without waiting for JavaScript. */
+  .motion-ok h1[data-reveal="words"] .word,
+  .motion-ok [data-reveal="words"].is-armed.is-visible .word {
+    animation: word-rise var(--duration-reveal) var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--word-index, 0) * 50ms);
+  }
+  @media print {
+    .motion-ok [data-reveal],
+    .motion-ok [data-reveal] .word {
+      translate: none !important;
+      animation: none !important;
+    }
   }
 
-  /* Hero: blurred gradient blobs that drift slowly. Static without .motion-ok. */
+  /* Hero: soft gradient blobs that drift slowly. Static without .motion-ok. */
   .blob {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(var(--blob-blur));
     mix-blend-mode: screen;
+  }
+  /* Set for one frame by ThemeToggle so the switch doesn't half-fade. */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+
+  /* Screen only lightens, so on cream the blobs would vanish; multiply darkens. */
+  html[data-theme="light"] .blob {
+    mix-blend-mode: multiply;
   }
   .motion-ok .blob {
     animation: blob-drift var(--blob-duration, 24s) ease-in-out infinite alternate;
+  }
+  /* The pause button on the stack strip stops the blobs too. */
+  .motion-ok:has([data-paused="true"]) .blob {
+    animation-play-state: paused;
   }
 
   /* Stack strip. Scrolls on its own; without motion it's a static row the
@@ -171,6 +261,14 @@
   }
   .marquee::-webkit-scrollbar {
     display: none;
+  }
+  /* The fade also masks an outline drawn outside the box, so draw it inside. */
+  .marquee:focus-visible {
+    outline-offset: -2px;
+  }
+  /* Display is set here, not by a utility class: a utility would beat the rule below. */
+  .marquee-copy {
+    display: flex;
   }
   .marquee-copy[aria-hidden="true"],
   .marquee-toggle {
@@ -188,9 +286,26 @@
   .motion-ok .marquee-track {
     animation: marquee 50s linear infinite;
   }
-  .motion-ok .marquee:hover .marquee-track,
   .motion-ok [data-paused="true"] .marquee-track {
     animation-play-state: paused;
+  }
+  /* Real pointers only: on touch, :hover sticks after a tap. */
+  @media (hover: hover) {
+    .motion-ok .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    translate: 0 16px;
+  }
+}
+
+@keyframes word-rise {
+  from {
+    translate: 0 110%;
   }
 }
 
@@ -216,13 +331,19 @@
 
 @layer components {
   .command-menu::backdrop {
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--backdrop);
     backdrop-filter: blur(6px);
   }
 
   /* Keep the page from scrolling behind the open menu. */
   html:has(.command-menu[open]) {
     overflow: hidden;
+  }
+
+  /* The backdrop does not cover the space kept for the scrollbar, so in light
+     that strip would stay bright. This is --backdrop laid over --color-bg. */
+  html[data-theme="light"]:has(.command-menu[open]) {
+    background: color-mix(in srgb, var(--color-bg), rgb(42, 31, 26) 28%);
   }
 
   .motion-ok .command-menu[open] {
@@ -234,5 +355,102 @@
   from {
     opacity: 0;
     transform: translateY(-8px) scale(0.98);
+  }
+}
+
+/* ──────────────────── Zoom and high-contrast modes ────────────────────
+   Unlayered, so these win over Tailwind utilities. */
+
+/* Short screens (400% zoom, landscape phones): the header scrolls away
+   instead of covering much of the page. */
+@media (max-height: 30rem) {
+  .site-header {
+    position: static;
+  }
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+}
+
+/* Forced colors drop backgrounds, which are the only cue in these places. */
+@media (forced-colors: active) {
+  .command-menu [role="option"][aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .contribution-cells {
+    forced-color-adjust: none;
+  }
+}
+
+/* ────────────────────────────── Print ──────────────────────────────
+   Dark ink on white in either theme, without what only works on screen. */
+@media print {
+  html,
+  html[data-theme="light"] {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f2f2f2;
+    --color-ink: #000000;
+    --color-ink-muted: #333333;
+    --color-ink-subtle: #555555;
+    --color-line: #dddddd;
+    --color-line-strong: #999999;
+    --color-accent-yellow: #9a4700;
+    --color-accent-red: #9a4700;
+    --color-accent-blue: #9a4700;
+    --color-accent: #9a4700;
+    --shadow-pop: none;
+    /* Filled buttons and chart shapes keep their fill, so their text stays readable. */
+    print-color-adjust: exact;
+  }
+  /* A color transition would be caught halfway from the screen colors. */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+  /* Keep a short point or a chart on one page, and a heading with its text. */
+  li,
+  dl > div,
+  figure,
+  [role="img"] {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* The item is already kept whole. Avoiding a break here too would push a whole list to the next page. */
+  li h2 {
+    break-after: auto;
+  }
+  .site-header {
+    position: static;
+  }
+  .site-header nav,
+  .header-controls,
+  .skip-link,
+  .hero-art,
+  .marquee-toggle,
+  .live-demo {
+    display: none !important;
+  }
+  /* The stack strip becomes one wrapped list. */
+  .marquee {
+    overflow: visible !important;
+    mask-image: none !important;
+  }
+  .marquee-track {
+    width: auto !important;
+    animation: none !important;
+  }
+  .marquee-copy {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+  }
+  .marquee-copy[aria-hidden="true"] {
+    display: none !important;
   }
 }

@@ -53,7 +53,7 @@ export default function ContributionGraph({
           </div>
 
           <div
-            className="flex gap-[2px]"
+            className="contribution-cells flex gap-[2px]"
             role="img"
             aria-label={`${plural(data.total, "contribution")} in the last year`}
           >

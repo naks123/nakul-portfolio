@@ -3,7 +3,7 @@ export type Tone = "yellow" | "red" | "blue";
 export const TONES: Tone[] = ["yellow", "red", "blue"];
 
 /* Full class strings so Tailwind can find them statically. */
-const GLOW: Record<Tone, string> = {
+export const GLOW: Record<Tone, string> = {
   yellow: "from-accent-yellow",
   red: "from-accent-red",
   blue: "from-accent-blue",
