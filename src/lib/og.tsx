@@ -1,26 +1,64 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { profile } from "@/content/profile";
 
 /* Shared renderer for every page's social preview card (1200x630). Colors
-   mirror the tokens in globals.css; ImageResponse can't read CSS variables. */
+   mirror the tokens in globals.css; ImageResponse can't read CSS variables.
+   Chat apps show these about 300px wide, a quarter of full size, so nothing
+   here is set below 36px. */
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";
 
 const INK = "#ffffff";
-const INK_MUTED = "rgba(255, 255, 255, 0.7)";
+const INK_MUTED = "rgba(255, 255, 255, 0.78)";
+const LINE = "rgba(255, 255, 255, 0.28)";
 const YELLOW = "#fbff3e";
 
-export function renderOgImage({
-  eyebrow,
+export type OgFact = { value: string; label: string };
+
+/* ImageResponse only bundles Geist Regular, so the title weight has to be
+   loaded. Static cuts of the same Geist the site uses (it can't read woff2). */
+const fontDir = join(process.cwd(), "src/assets/fonts");
+const fonts = Promise.all([
+  readFile(join(fontDir, "Geist-Regular.ttf")),
+  readFile(join(fontDir, "Geist-SemiBold.ttf")),
+]).then(([regular, semibold]) => [
+  { name: "Geist", data: regular, weight: 400 as const, style: "normal" as const },
+  { name: "Geist", data: semibold, weight: 600 as const, style: "normal" as const },
+]);
+
+function orb(color: string, size: number, position: { top?: number; right?: number; bottom?: number }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        width: size,
+        height: size,
+        borderRadius: size,
+        backgroundImage: `radial-gradient(circle, rgba(${color},0.6), rgba(${color},0) 68%)`,
+        ...position,
+      }}
+    />
+  );
+}
+
+export async function renderOgImage({
   title,
-  subtitle,
+  line,
+  facts = [],
+  home = false,
 }: {
-  eyebrow?: string;
   title: string;
-  subtitle?: string;
+  /** One sentence. Aim for 50 characters (one line); 100 is the limit (two). */
+  line: string;
+  /** Up to three facts along the bottom, on one line each: about 20 characters. */
+  facts?: OgFact[];
+  /** The home card's title is already his name, so the top line leaves it out. */
+  home?: boolean;
 }) {
-  // Long project names need a smaller size to stay on three lines or fewer.
-  const titleSize = title.length > 28 ? 68 : 96;
+  // Longer names step down so the title never pushes the facts off the card.
+  const titleSize = home ? 156 : title.length > 24 ? 84 : title.length > 12 ? 104 : 120;
 
   return new ImageResponse(
     (
@@ -31,64 +69,56 @@ export function renderOgImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "72px 80px",
+          padding: "56px 72px",
           background: "#000000",
           color: INK,
+          fontFamily: "Geist",
           position: "relative",
         }}
       >
-        {/* Soft accent orbs, echoing the hero blobs. */}
-        <div
-          style={{
-            position: "absolute",
-            right: -120,
-            top: -160,
-            width: 620,
-            height: 620,
-            borderRadius: 620,
-            backgroundImage: "radial-gradient(circle, rgba(251,255,62,0.55), rgba(251,255,62,0) 68%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            right: 140,
-            bottom: -260,
-            width: 560,
-            height: 560,
-            borderRadius: 560,
-            backgroundImage: "radial-gradient(circle, rgba(255,77,61,0.45), rgba(255,77,61,0) 68%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            right: -200,
-            bottom: -120,
-            width: 520,
-            height: 520,
-            borderRadius: 520,
-            backgroundImage: "radial-gradient(circle, rgba(59,77,255,0.55), rgba(59,77,255,0) 68%)",
-          }}
-        />
+        {/* Soft accent orbs, echoing the hero blobs. Kept to the top right,
+            clear of the text. */}
+        {orb("251,255,62", 520, { right: -60, top: -260 })}
+        {orb("255,77,61", 440, { right: 250, top: -330 })}
+        {orb("59,77,255", 520, { right: -290, top: 40 })}
 
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, color: INK_MUTED }}>
-          <div style={{ width: 14, height: 14, borderRadius: 14, background: YELLOW }} />
-          {eyebrow ?? profile.name}
+        <div style={{ display: "flex", alignItems: "center", fontSize: 40 }}>
+          <div style={{ width: 20, height: 20, borderRadius: 20, marginRight: 20, background: YELLOW }} />
+          {home ? null : <div style={{ fontWeight: 600, marginRight: 20 }}>{profile.name}</div>}
+          <div style={{ color: INK_MUTED }}>
+            {home ? "Computer Engineering, Purdue University" : "Computer Engineering, Purdue"}
+          </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", maxWidth: 900 }}>
-          <div style={{ fontSize: titleSize, fontWeight: 600, lineHeight: 1.02, letterSpacing: -2 }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div
+            style={{
+              maxWidth: 1056,
+              fontSize: titleSize,
+              fontWeight: 600,
+              lineHeight: 1,
+              letterSpacing: titleSize * -0.035,
+            }}
+          >
             {title}
           </div>
-          {subtitle ? (
-            <div style={{ marginTop: 28, fontSize: 32, lineHeight: 1.35, color: INK_MUTED }}>
-              {subtitle}
-            </div>
-          ) : null}
+          <div style={{ marginTop: 22, fontSize: 40, lineHeight: 1.25, color: INK_MUTED }}>
+            {line}
+          </div>
         </div>
+
+        {facts.length ? (
+          <div style={{ display: "flex", borderTop: `2px solid ${LINE}`, paddingTop: 26, gap: 48 }}>
+            {facts.map((fact) => (
+              <div key={fact.label} style={{ display: "flex", flexDirection: "column", whiteSpace: "nowrap" }}>
+                <div style={{ fontSize: 46, fontWeight: 600, lineHeight: 1.1, letterSpacing: -1 }}>{fact.value}</div>
+                <div style={{ marginTop: 4, fontSize: 36, lineHeight: 1.2, color: INK_MUTED }}>{fact.label}</div>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     ),
-    ogSize,
+    { ...ogSize, fonts: await fonts },
   );
 }

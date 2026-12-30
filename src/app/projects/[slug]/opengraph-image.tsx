@@ -28,8 +28,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   if (!project) notFound();
 
   return renderOgImage({
-    eyebrow: "Project · Nakul Iyer",
     title: project.name,
-    subtitle: project.summary,
+    line: project.card.line,
+    facts: project.card.facts,
   });
 }

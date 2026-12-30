@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function ProjectsPage() {
   return (
-    <Container className="pb-(--space-section)">
+    <Container className="pb-(--space-section) print:pb-0">
       <PageHeader title="Projects" />
       <div className={projectGridClass(projects.length)}>
         {projects.map((project, i) => (
@@ -24,6 +24,8 @@ export default function ProjectsPage() {
             project={project}
             tone={TONES[(i + 1) % TONES.length]}
             index={i}
+            featured={i === 0 && projects.length % 2 === 1}
+            heading="h2"
           />
         ))}
       </div>

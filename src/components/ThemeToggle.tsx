@@ -15,6 +15,10 @@ function applyTheme(theme: Theme) {
   root.classList.add("theme-switching");
   if (theme === "light") root.dataset.theme = "light";
   else delete root.dataset.theme;
+  // Created by the theme script in layout.tsx. Matches --color-bg in globals.css.
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", theme === "light" ? "#f7f3ec" : "#000000");
   void root.offsetHeight; // apply the new colors while transitions are off
   requestAnimationFrame(() => root.classList.remove("theme-switching"));
 }
@@ -58,7 +62,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="grid size-9 place-items-center rounded-pill border border-line-strong text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink"
+      className="needs-js grid size-9 place-items-center rounded-pill border border-line-strong text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink pointer-coarse:size-11"
     >
       {theme === "dark" ? (
         // Sun: switch to light.

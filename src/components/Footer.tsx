@@ -4,28 +4,26 @@ import SocialLinks from "@/components/SocialLinks";
 import { navigation } from "@/content/navigation";
 import { profile } from "@/content/profile";
 
-const year = new Date().getFullYear();
-
 export default function Footer() {
   return (
-    <footer className="bg-surface">
+    <footer className="bg-surface print:hidden">
       <Container className="pt-20 pb-10 sm:pt-24">
         <div className="grid gap-14 md:grid-cols-2">
-          <div className="grid content-start gap-5 sm:grid-cols-[7rem_1fr]">
+          <nav aria-label="Footer" className="grid content-start gap-5 sm:grid-cols-[7rem_1fr]">
             <p className="text-label text-ink-subtle uppercase">/ Pages</p>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-1 pointer-coarse:gap-0">
               {navigation.map(({ href, label }) => (
                 <li key={href}>
                   <Link
                     href={href}
-                    className="text-h3 font-medium uppercase transition-colors duration-(--duration-hover) hover:text-ink-muted"
+                    className="text-h3 font-medium uppercase transition-colors duration-(--duration-hover) hover:text-ink-muted pointer-coarse:inline-block pointer-coarse:py-2"
                   >
                     {label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <div className="grid content-start gap-5 sm:grid-cols-[7rem_1fr]">
             <p className="text-label text-ink-subtle uppercase">/ Social</p>
@@ -34,14 +32,12 @@ export default function Footer() {
         </div>
 
         <div className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8 text-label text-ink-subtle uppercase">
-          <span>
-            © {year} {profile.name}
-          </span>
+          <span>© {profile.name}</span>
           <a
             href={profile.resume}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors duration-(--duration-hover) hover:text-ink"
+            className="-my-3.5 inline-block py-3.5 transition-colors duration-(--duration-hover) hover:text-ink"
           >
             Resume ↗
           </a>

@@ -4,12 +4,13 @@ export const education = {
   degree: "B.S. in Computer Engineering",
   start: "Aug 2025",
   end: "May 2028",
+  /** Programming courses first, for software recruiters. */
   coursework: [
-    "Multivariate Calculus",
-    "Ordinary Differential Equations",
-    "Discrete Mathematics",
-    "Electrical Engineering Fundamentals I/II",
     "Advanced C Programming",
     "Python for Data Science",
+    "Discrete Mathematics",
+    "Multivariate Calculus",
+    "Ordinary Differential Equations",
+    "Electrical Engineering Fundamentals I/II",
   ],
 } as const;

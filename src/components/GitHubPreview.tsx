@@ -20,7 +20,7 @@ export default async function GitHubPreview() {
           href={profile.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-ink-muted underline underline-offset-4 transition-colors duration-(--duration-hover) hover:text-ink"
+          className="-my-1 inline-block py-1 text-ink-muted underline underline-offset-4 transition-colors duration-(--duration-hover) hover:text-ink"
         >
           View profile ↗
         </a>
@@ -33,13 +33,13 @@ export default async function GitHubPreview() {
           {pushes.map((push) => (
             <li
               key={push.repo}
-              className="flex items-baseline justify-between gap-6 py-1"
+              className="flex items-baseline justify-between gap-6"
             >
               <a
                 href={`https://github.com/${push.repo}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-ink hover:underline"
+                className="inline-block py-1 font-medium text-ink hover:underline"
               >
                 {push.repo.split("/")[1] ?? push.repo}
               </a>

@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { pillClass } from "@/components/Pill";
 import type { ProjectDemo } from "@/content/projects";
 
 /**
  * A project's live app, embedded on its page. Nothing loads until the visitor
- * asks for it, so the project page stays fast. On phones the embed would be
- * too small to use, so the section is hidden there; the project page's
- * "Live site" link already opens the app.
+ * asks for it, so the project page stays fast. Phones, upright or sideways, have
+ * no room for the embed (see the `embed` variant in globals.css), so there
+ * `demo.phone` takes its place: a link to the app and a short written preview.
  */
 export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: string }) {
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
-  const [slow, setSlow] = useState(false);
+  const [late, setLate] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
 
   // The button that loads the app unmounts itself, so hand keyboard focus to
@@ -22,22 +23,57 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
     if (loaded) frame.current?.focus({ preventScroll: true });
   }, [loaded]);
 
-  // A hung request never fires onLoad; after 10s offer the app in a new tab.
+  // Offer the live site after 8s. Not tied to onLoad: a blocked or failed frame
+  // fires it too, and a cross-origin page can't be checked.
   useEffect(() => {
-    if (!loaded || ready) return;
-    const timer = setTimeout(() => setSlow(true), 10_000);
+    if (!loaded) return;
+    const timer = setTimeout(() => setLate(true), 8_000);
     return () => clearTimeout(timer);
-  }, [loaded, ready]);
+  }, [loaded]);
 
   return (
-    <section aria-labelledby="live-demo" className="mb-6 hidden sm:block">
+    <section
+      aria-labelledby="live-demo"
+      // Without JavaScript the embed can't load, so only the phone preview shows.
+      className={`live-demo mb-6 ${demo.phone ? "needs-js-embed" : "needs-js hidden embed:block"}`}
+    >
       <h2 id="live-demo" className="text-label text-ink-subtle uppercase">
-        Try it
+        {demo.phone ? (
+          <>
+            <span className="embed:hidden">Preview</span>
+            <span className="hidden embed:inline">Try it</span>
+          </>
+        ) : (
+          "Try it"
+        )}
       </h2>
+
+      {demo.phone ? (
+        <div className="mt-4 rounded-card border border-line bg-surface p-(--space-card) embed:hidden">
+          <p className="max-w-measure text-prose text-ink">{demo.phone.note}</p>
+          <a
+            href={demo.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${pillClass()} mt-6`}
+          >
+            {demo.phone.openLabel} ↗
+          </a>
+          <p className="mt-3 max-w-measure text-sm text-ink-muted">{demo.phone.openNote}</p>
+          <h3 className="mt-6 border-t border-line pt-6 font-medium">{demo.phone.stepsTitle}</h3>
+          <ol className="mt-4 flex max-w-measure list-decimal flex-col gap-2 pl-5 text-ink-muted marker:font-semibold marker:text-ink">
+            {demo.phone.steps.map((step) => (
+              <li key={step} className="pl-1">
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
 
       <div
         // Tall enough to use the app (it needs ~28rem to show a full screen).
-        className="mt-4 h-[clamp(28rem,62vw,38rem)] overflow-hidden rounded-card border border-line bg-surface"
+        className="mt-4 hidden h-[clamp(28rem,62vw,38rem)] overflow-hidden rounded-card border border-line bg-surface embed:block"
       >
         {loaded ? (
           <div className="relative size-full">
@@ -47,16 +83,6 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-8 text-center text-ink-muted select-none"
               >
                 <p>Loading the app…</p>
-                {slow ? (
-                  <a
-                    href={demo.src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent"
-                  >
-                    Taking a while? Open it in a new tab ↗
-                  </a>
-                ) : null}
               </div>
             )}
             <iframe
@@ -87,9 +113,23 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
         )}
       </div>
 
+      {late ? (
+        <p className="mt-3 hidden text-sm text-ink-muted embed:block">
+          Blank or stuck?{" "}
+          <a
+            href={demo.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent"
+          >
+            Open the live site ↗
+          </a>
+        </p>
+      ) : null}
+
       {demo.tips?.length ? (
         // Steps in order, so they are numbered.
-        <ol className="mt-4 grid grid-cols-3 gap-x-6 gap-y-2 text-sm text-ink-muted">
+        <ol className="mt-4 hidden grid-cols-3 gap-x-6 gap-y-2 text-sm text-ink-muted embed:grid">
           {demo.tips.map((tip, i) => (
             <li key={tip} className="flex gap-2">
               <span aria-hidden="true" className="font-semibold text-ink">

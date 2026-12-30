@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { profile } from "@/content/profile";
+import { siteTitle } from "@/lib/site";
 
 /**
  * Metadata for one page: title, description, canonical URL, and the Open Graph
@@ -18,7 +19,7 @@ export function pageMetadata({
   /** Route path, e.g. "/projects". Leave out for site-wide defaults: a canonical URL set in a layout would be inherited by every page. */
   path?: string;
 }): Metadata {
-  const fullTitle = title ? `${title} · ${profile.name}` : profile.name;
+  const fullTitle = title ? `${title} · ${profile.name}` : siteTitle;
 
   return {
     ...(title ? { title } : {}),

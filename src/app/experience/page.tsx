@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Experience",
   description:
-    "Research and software roles at Purdue VIP, Purdue EPICS, and Hack the Future.",
+    "Nakul Iyer's roles: deepfake detection research at Purdue VIP, design lead work at Purdue EPICS, and software development at Hack the Future.",
   path: "/experience",
 });
 

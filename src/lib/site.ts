@@ -10,5 +10,9 @@ export const siteUrl = (
     : "http://localhost:3000")
 ).replace(/\/$/, "");
 
+/** Home page title in search results and browser tabs. Name first, then what sets him apart from others with it. */
+export const siteTitle = "Nakul Iyer · Computer Engineering at Purdue";
+
+/** Kept to about 155 characters, because search results cut longer ones off. */
 export const siteDescription =
-  "Nakul Iyer, Computer Engineering student at Purdue University. Undergraduate researcher in computer vision and generative models, EPICS design lead, and software developer at Hack the Future.";
+  "Nakul Iyer studies Computer Engineering at Purdue. He researches deepfake detection, is a design lead on Lit Labs, and built a Monte Carlo risk engine.";

@@ -29,15 +29,15 @@ export default function NowPage() {
             key={item.label}
             data-reveal
             style={{ "--reveal-index": i } as React.CSSProperties}
-            className="grid gap-4 rounded-card border border-line bg-surface p-8 sm:grid-cols-[12rem_1fr] sm:gap-10 sm:p-10"
+            className="grid gap-4 rounded-card border border-line bg-surface p-(--space-card) sm:grid-cols-[12rem_1fr] sm:gap-10 lg:grid-cols-[20rem_1fr] lg:gap-16"
           >
-            <h2 className="text-label text-ink-subtle uppercase sm:pt-1.5">{item.label}</h2>
+            <h2 className="text-label text-ink-subtle uppercase sm:pt-2">{item.label}</h2>
             <div>
-              <p className="max-w-3xl text-lead text-ink-muted">{item.text}</p>
+              <p className="max-w-measure text-prose text-ink-muted">{item.text}</p>
               {item.href ? (
                 <Link
                   href={item.href}
-                  className="mt-5 inline-block text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent"
+                  className="mt-5 inline-block text-ink pointer-coarse:mt-2 pointer-coarse:py-2.5 underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent"
                 >
                   {item.linkLabel ?? "More"} →
                 </Link>

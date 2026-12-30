@@ -1,27 +1,78 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { scrollIfAlreadyThere } from "@/lib/same-hash";
 
 export type CommandItem = {
   label: string;
   /** Shown on the right, e.g. "Page", "Project", "Link". */
   group: string;
   href: string;
+  /** One line shown under the label while searching. Also searched. */
+  detail?: string;
   /** Extra words that should match, e.g. a project's tech. */
   keywords?: string;
+  /** Searched last, for long lists that would otherwise outrank better matches. */
+  text?: string;
 };
 
-/** Every typed word must start some word of the item, so "lit" finds Lit Labs but not "split". */
 // Typed text and item text are split the same way, so "risk-engine" and "vip," still match.
-const toWords = (text: string) => text.toLowerCase().split(/[^a-z0-9+#]+/).filter(Boolean);
+const toWords = (text = "") => text.toLowerCase().split(/[^a-z0-9+#]+/).filter(Boolean);
 
-function matches(item: CommandItem, query: string) {
-  const words = toWords(`${item.label} ${item.group} ${item.keywords ?? ""}`);
-  return toWords(query).every((typed) => words.some((word) => word.startsWith(typed)));
+/** Dropped from a query, so "contact info for the resume" still finds something. */
+const FILLER = new Set(
+  "a about an and are at by can did do does for from he him his how i in info is it me my nakul iyer of on or show the to was what where which who with you your".split(" "),
+);
+
+/** 2 for a whole word, 1 for the start of one ("lit" finds Lit Labs, not "split"), 0 for neither. */
+function wordMatch(words: string[], typed: string) {
+  // Lets "deepfakes" find "deepfake". Short words such as "css" are left alone.
+  const singular = typed.length > 4 && typed.endsWith("s") ? typed.slice(0, -1) : typed;
+  if (words.includes(typed) || words.includes(singular)) return 2;
+  return words.some((word) => word.startsWith(typed) || word.startsWith(singular)) ? 1 : 0;
+}
+
+/** Best match for one typed word. The name beats keywords, which beat the description. */
+function wordScore(fields: string[][], typed: string) {
+  const weights = [100, 30, 10, 1];
+  return Math.max(...fields.map((words, i) => wordMatch(words, typed) * weights[i]));
+}
+
+/** Every typed word must match somewhere in the item. Best matches first; ties keep the list's order. */
+export function search(items: CommandItem[], query: string) {
+  const typed = toWords(query);
+  const meaningful = typed.filter((word) => !FILLER.has(word));
+  // A query of only filler words ("about") is taken literally.
+  const terms = meaningful.length ? meaningful : typed;
+  if (!terms.length) return items;
+
+  return items
+    .map((item) => {
+      const fields = [
+        toWords(item.label),
+        toWords(`${item.group} ${item.keywords ?? ""}`),
+        toWords(item.detail),
+        toWords(item.text),
+      ];
+      const scores = terms.map((term) => wordScore(fields, term));
+      return { item, score: scores.includes(0) ? 0 : scores.reduce((sum, n) => sum + n, 0) };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ item }) => item);
 }
 
 const isInternal = (href: string) => href.startsWith("/") && !href.endsWith(".pdf");
+const opensNewTab = (href: string) => !isInternal(href) && !href.startsWith("mailto:");
 
 /* Platform-specific shortcut hint. The server snapshot keeps server and client
    markup identical; the client value applies right after hydration. */
@@ -36,9 +87,11 @@ const serverShortcut = () => "Ctrl K";
  */
 export default function CommandMenu({ items }: { items: CommandItem[] }) {
   const router = useRouter();
+  const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const pressedBackdrop = useRef(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const shortcut = useSyncExternalStore(noSubscribe, clientShortcut, serverShortcut);
@@ -46,13 +99,15 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
   const listId = `${id}-list`;
   const optionId = (i: number) => `${id}-option-${i}`;
 
-  const results = useMemo(() => items.filter((item) => matches(item, query)), [items, query]);
+  const results = useMemo(() => search(items, query), [items, query]);
 
   function open() {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
     dialog.showModal();
     inputRef.current?.focus();
+    // The list keeps its scroll position while closed. Only settable once it shows.
+    if (listRef.current) listRef.current.scrollTop = 0;
   }
 
   function close() {
@@ -62,7 +117,7 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
   function go(item: CommandItem) {
     close();
     if (isInternal(item.href)) {
-      router.push(item.href);
+      if (!scrollIfAlreadyThere(item.href)) router.push(item.href);
     } else if (item.href.startsWith("mailto:")) {
       window.location.href = item.href;
     } else {
@@ -83,6 +138,20 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Browser Back and Forward change the page under an open menu. popstate covers
+  // moves between two #hashes of one page, where the path stays the same.
+  useEffect(() => {
+    close();
+    window.addEventListener("popstate", close);
+    return () => window.removeEventListener("popstate", close);
+  }, [pathname]);
+
+  // New results start at the top. A layout effect, so a list that was hidden for
+  // "No results" is already showing again.
+  useLayoutEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [query]);
+
   // Keep the active option in view while arrowing through a long list.
   useEffect(() => {
     listRef.current
@@ -91,7 +160,8 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
   }, [active]);
 
   function onInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (!results.length) return;
+    // Enter that confirms an input-method choice (e.g. Japanese) is not a selection.
+    if (!results.length || event.nativeEvent.isComposing) return;
     const last = results.length - 1;
 
     switch (event.key) {
@@ -125,31 +195,37 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
         onClick={open}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        className="inline-flex items-center gap-2 rounded-pill border border-line-strong px-3 py-2 text-sm text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink"
+        className="needs-js inline-flex items-center justify-center gap-2 rounded-pill border border-line-strong px-3 py-2 text-sm text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
         <span className="sr-only sm:not-sr-only">Search</span>
-        <kbd className="hidden rounded-md border border-line px-1.5 font-sans text-xs text-ink-subtle sm:inline">
+        <kbd className="hidden rounded-md border border-line px-1.5 font-sans text-xs text-ink-subtle sm:inline pointer-coarse:hidden">
           {shortcut}
         </kbd>
       </button>
 
       <dialog
         ref={dialogRef}
-        aria-label="Jump to a page, project, or link"
-        className="command-menu m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-card border border-line-strong bg-surface p-0 text-ink"
+        aria-label="Jump to a page, project, role, or link"
+        className="command-menu m-auto mt-3 w-[min(36rem,calc(100vw-2rem))] rounded-card border border-line-strong bg-surface p-0 text-ink shadow-(--shadow-pop) sm:mt-[12vh]"
         // Fires however the menu closes (Esc, backdrop, a choice), so a
         // reopened menu always starts empty.
         onClose={() => {
           setQuery("");
           setActive(0);
         }}
-        // A click on the backdrop lands on the <dialog> itself.
+        // Pressing on anything else would take focus from the search box, and the keys would stop working.
+        onMouseDown={(event) => {
+          pressedBackdrop.current = event.target === event.currentTarget;
+          if (!(event.target as Element).closest("input, button")) event.preventDefault();
+        }}
+        // A click on the backdrop lands on the <dialog> itself. So does a drag that starts
+        // in the search box and ends outside, which should not close the menu.
         onClick={(event) => {
-          if (event.target === event.currentTarget) close();
+          if (event.target === event.currentTarget && pressedBackdrop.current) close();
         }}
       >
         <div className="flex items-center gap-3 border-b border-line px-5">
@@ -161,33 +237,41 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
             ref={inputRef}
             type="text"
             role="combobox"
-            aria-label="Search pages, projects, and links"
-            aria-expanded="true"
+            aria-label="Search pages, projects, experience, and links"
+            aria-expanded={results.length > 0}
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={results.length ? optionId(Math.min(active, results.length - 1)) : undefined}
             autoComplete="off"
             spellCheck={false}
-            placeholder="Search pages, projects, links…"
+            placeholder="Try “deepfake”"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
               setActive(0);
             }}
             onKeyDown={onInputKeyDown}
-            className="h-14 w-full bg-transparent text-body text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="h-14 w-full bg-transparent text-body text-ink text-ellipsis placeholder:text-ink-subtle focus:outline-none"
           />
-          <kbd className="hidden shrink-0 rounded-md border border-line px-1.5 font-sans text-xs text-ink-subtle sm:inline">
-            Esc
-          </kbd>
+          <button
+            type="button"
+            onClick={close}
+            className="-mr-2 min-h-11 shrink-0 rounded-md px-2 text-sm text-ink-muted transition-colors duration-(--duration-hover) hover:text-ink"
+          >
+            Close
+          </button>
         </div>
 
         <ul
           ref={listRef}
           id={listId}
           role="listbox"
+          // Browsers make a scrolling list a tab stop; the arrow keys already move through it.
+          tabIndex={-1}
+          hidden={results.length === 0}
           aria-label="Results"
-          className="max-h-[min(24rem,60vh)] overflow-y-auto p-2"
+          // On a phone this cuts the sixth row in half, to show that the list scrolls.
+          className="max-h-[min(17.5rem,42dvh)] overflow-y-auto overscroll-contain p-2 sm:max-h-[min(24rem,60vh)]"
         >
           {results.map((item, i) => {
             const selected = i === Math.min(active, results.length - 1);
@@ -200,26 +284,38 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
                 data-index={i}
                 onMouseMove={() => setActive(i)}
                 onClick={() => go(item)}
-                className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl px-4 py-3 ${
+                // relative keeps the sr-only text below inside the list. Without it, the
+                // whole dialog scrolls and the search box can slide out of view.
+                className={`relative flex cursor-pointer items-center justify-between gap-4 rounded-xl px-4 py-3 ${
                   selected ? "bg-surface-2 text-ink" : "text-ink-muted"
                 }`}
               >
-                <span className="flex items-center gap-3">
+                <span className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className={`size-1.5 rounded-full ${selected ? "bg-accent" : "bg-line-strong"}`}
+                    className={`size-1.5 shrink-0 rounded-full ${selected ? "bg-accent" : "bg-line-strong"}`}
                   />
-                  {item.label}
-                  {isInternal(item.href) ? null : <span aria-hidden="true">↗</span>}
+                  <span className="min-w-0">
+                    {item.label}
+                    {opensNewTab(item.href) ? (
+                      <>
+                        <span aria-hidden="true"> ↗</span>
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </>
+                    ) : null}
+                    {query && item.detail ? (
+                      <span className="block truncate text-sm text-ink-subtle">{item.detail}</span>
+                    ) : null}
+                  </span>
                 </span>
-                <span className="text-label text-ink-subtle uppercase">{item.group}</span>
+                <span className="shrink-0 text-label text-ink-subtle uppercase">{item.group}</span>
               </li>
             );
           })}
         </ul>
 
         {results.length === 0 ? (
-          <p className="px-6 pt-2 pb-8 text-ink-muted">No results for “{query}”.</p>
+          <p className="px-6 py-8 text-ink-muted">No results for “{query}”.</p>
         ) : null}
 
         <p role="status" className="sr-only">

@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Container from "@/components/Container";
+import JsonLd from "@/components/JsonLd";
 import PageHeader from "@/components/PageHeader";
+import Pill from "@/components/Pill";
 import TagList from "@/components/TagList";
+import { about } from "@/content/about";
 import { education } from "@/content/education";
 import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { pageMetadata } from "@/lib/metadata";
+import { aboutJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "Education, coursework, technical skills, and contact details for Nakul Iyer.",
+    "Nakul Iyer is a Computer Engineering student at Purdue University. Coursework, technical skills, resume, and contact details.",
   path: "/about",
 });
 
@@ -23,15 +28,51 @@ const contact = [
   { label: "Resume", value: "Download PDF", href: profile.resume, external: true },
 ];
 
-const card = "rounded-card border border-line bg-surface p-8 sm:p-10";
+const card = "rounded-card border border-line bg-surface p-(--space-card)";
 const sectionLabel = "text-label text-ink-subtle uppercase";
 
 export default function AboutPage() {
   return (
-    <Container className="pb-(--space-section)">
-      <PageHeader title="About" />
+    <Container className="pb-(--space-section) print:pb-0">
+      <JsonLd data={aboutJsonLd} />
+      <PageHeader title="About">
+        <p data-reveal className="mt-8 max-w-2xl text-lead text-ink-muted">
+          {about.intro}
+        </p>
+      </PageHeader>
 
       <div className="flex flex-col gap-6">
+        <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+          <section data-reveal className={card} aria-labelledby="approach">
+            <h2 id="approach" className={sectionLabel}>
+              Approach
+            </h2>
+            <div className="mt-6 flex max-w-measure flex-col gap-4 text-prose text-ink-muted">
+              {about.approach.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+
+          <section
+            data-reveal
+            style={{ "--reveal-index": 1 } as React.CSSProperties}
+            className={`${card} flex flex-col`}
+            aria-labelledby="next"
+          >
+            <h2 id="next" className={sectionLabel}>
+              Next
+            </h2>
+            <p className="mt-6 text-lead text-ink">{about.lookingFor}</p>
+            <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-8">
+              <Pill href={`mailto:${profile.email}`}>Email me</Pill>
+              <Pill href={profile.resume} variant="outline" external>
+                Resume ↗
+              </Pill>
+            </div>
+          </section>
+        </div>
+
         <section data-reveal className={card} aria-labelledby="education">
           <h2 id="education" className={sectionLabel}>
             Education
@@ -82,16 +123,22 @@ export default function AboutPage() {
             {contact.map((row) => (
               <div
                 key={row.label}
-                className="flex flex-col gap-1 border-b border-line py-5 last:border-b-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                className="grid gap-1 border-b border-line py-5 pointer-coarse:py-3 last:border-b-0 sm:grid-cols-[12rem_1fr] sm:items-baseline"
               >
                 <dt className="text-ink-subtle">{row.label}</dt>
                 <dd>
                   <a
                     href={row.href}
-                    className="text-lead break-all text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent sm:break-normal"
+                    className="inline-block text-lead break-words text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent pointer-coarse:py-2.5"
                     {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   >
-                    {row.value}
+                    {/* A long address may wrap after a slash. */}
+                    {row.value.split(/(?<=\/)/).map((part, i) => (
+                      <Fragment key={part}>
+                        {i > 0 ? <wbr /> : null}
+                        {part}
+                      </Fragment>
+                    ))}
                   </a>
                 </dd>
               </div>

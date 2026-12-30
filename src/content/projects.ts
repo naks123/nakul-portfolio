@@ -6,23 +6,79 @@ export type ProjectImage = {
   height: number;
 };
 
+/** What phones get instead of the embedded app, when the app does not fit. */
+export type ProjectDemoPhone = {
+  /** Why there is no embed here. */
+  note: string;
+  /** Label for the link that opens the app itself (`ProjectDemo.src`). */
+  openLabel: string;
+  /** Advice next to that link. */
+  openNote: string;
+  /** Introduces `steps`. */
+  stepsTitle: string;
+  /** What happens in the app, in order. */
+  steps: string[];
+};
+
 /** A live app embedded on the project page, loaded only when the visitor asks. */
 export type ProjectDemo = {
   src: string;
   /** Shown before the app loads. */
   prompt: string;
-  /** Short how-to lines under the embed. */
+  /** Short how-to lines under the embed, in order. */
   tips?: string[];
+  /** Shown on phones in place of the embed, its prompt, and its tips. */
+  phone?: ProjectDemoPhone;
 };
 
+/** Text for the 1200x630 share card, which chat apps shrink to about 300px. */
+export type ProjectCardText = {
+  /** One sentence: about 50 characters fit on a line, 100 on two. */
+  line: string;
+  /** Up to three, about 20 characters each. */
+  facts: { value: string; label: string }[];
+};
+
+/** Figures the CaseStudy component can draw. The data is in its own content file. */
+export type CaseStudyFigureName = "master-equation";
+
+export type CaseStudyBlock =
+  | { kind: "text"; text: string }
+  /** Short titled points: a term and the detail under it. */
+  | { kind: "list"; items: { term: string; text: string }[] }
+  | {
+      kind: "figure";
+      figure: CaseStudyFigureName;
+      title: string;
+      /** What is plotted, above the figure. */
+      intro: string;
+      /** What it shows, for readers who can't see it. */
+      alt: string;
+      /** What to take from it, under the figure. */
+      caption: string;
+    };
+
+/** `heading` is one word, like the rest of the site. */
+export type CaseStudySection = { heading: string; blocks: CaseStudyBlock[] };
+
+export type CaseStudy = { sections: CaseStudySection[] };
+
 export type Project = {
+  /** The /projects/[slug] route segment. */
   slug: string;
   name: string;
+  /** Shown on the project card and page, and used as the search description. */
   summary: string;
-  /** Short line under the title on the detail page, e.g. who it was built with or for. */
+  card: ProjectCardText;
+  /** Short line above the title on the detail page, e.g. who it was built with or for. */
   context?: string;
+  /** When the work happened, e.g. "Jan 2026 – Present". Left out where no record settles it. */
+  dates?: string;
   tech: string[];
-  bullets: string[];
+  /** The body of the detail page, for projects without a `caseStudy`. */
+  bullets?: string[];
+  /** A longer write-up, shown instead of `bullets`. */
+  caseStudy?: CaseStudy;
   /** Public source code. Leave out for private or someone else's repository. */
   repo?: string;
   /** Live site or demo. */
@@ -30,60 +86,312 @@ export type Project = {
   images?: ProjectImage[];
   /** Embed the live app on the project page. */
   liveDemo?: ProjectDemo;
+  /** Show the in-browser value-at-risk demo on the project page. */
+  riskDemo?: boolean;
 };
 
-/** Ordered most recent first. `slug` is the /projects/[slug] route segment. */
+const litLabsStudy: CaseStudy = {
+  sections: [
+    {
+      heading: "Readers",
+      blocks: [
+        {
+          kind: "text",
+          text: "Lit Labs is for children ages 4 to 7 who may not be able to read instructions yet. A guide named Pip says the directions out loud, and visual cues show where to tap.",
+        },
+        {
+          kind: "text",
+          text: "The app covers all 128 lessons of the UFLI Foundations phonics sequence. Grown-ups get their own area, with each reader's progress and a CSV export. No names, birthdates, photos, or audio are stored in any synced table.",
+        },
+      ],
+    },
+    {
+      heading: "Role",
+      blocks: [
+        {
+          kind: "text",
+          text: "I am a design lead on the team. A teammate built the first Expo version, including the pipeline that turns our lesson spreadsheet into app data. This is what I led and built on top of it.",
+        },
+        {
+          kind: "list",
+          items: [
+            {
+              term: "Redesign",
+              text: "Reworked the children's screens, starting from teacher feedback: shorter lessons, spoken directions instead of printed ones, and gentle cues for a right answer or another try.",
+            },
+            {
+              term: "Progress",
+              text: "Expanded the grown-up view with all-time totals, including lessons finished and sounds learned, and replaced the sample class list with the real readers on the device. Also added a page of learned sounds that children can show to a grown-up.",
+            },
+            {
+              term: "Audio",
+              text: "Wrote the speech queue. It plays a pre-made clip, falls back to the device's own voice, and moves on if both fail, so missing audio does not stop a lesson.",
+            },
+            {
+              term: "Tests",
+              text: "Wrote most of the Jest unit tests, including those for placement and audio.",
+            },
+            {
+              term: "Release",
+              text: "Merged the parallel feature branches and the Supabase sync code into one codebase, then set up the web deploy. After one visit, the app opens without a connection.",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      heading: "Placement",
+      blocks: [
+        {
+          kind: "text",
+          text: "A new reader can take a short check with up to 10 stations, and the first station they miss sets their starting lesson. The hard part is the passing rule. Too loose, and guessing gets a child into lessons they cannot read. Too strict, and one slip sends a good reader back.",
+        },
+        {
+          kind: "list",
+          items: [
+            {
+              term: "First rule: 2 of 3",
+              text: "Most questions had 3 choices, so a child who guessed every time would still pass about 26% of those stations.",
+            },
+            {
+              term: "Second rule: 3 of 3",
+              text: "With 4 choices, guessing passes only 1.6% of the time. However, a child who gets 90% of answers right would pass a station just 73% of the time.",
+            },
+            {
+              term: "Current rule: 4 of 5",
+              text: "Guessing still passes 1.6% of the time, and the 90% reader now passes 92% of stations. A station stops as soon as the result is certain, so it takes 2 to 5 questions.",
+            },
+            {
+              term: "What is left",
+              text: "The errors add up. That same reader would clear all 10 stations only about 43% of the time, so a grown-up can still change a child's lesson by hand.",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "These are calculated odds that treat each answer as independent. They are not results from children using the app.",
+        },
+      ],
+    },
+  ],
+};
+
+const riskEngineStudy: CaseStudy = {
+  sections: [
+    {
+      heading: "Problem",
+      blocks: [
+        {
+          kind: "text",
+          text: "A risk number like “a 1% chance of losing more than $8,000 on a $100,000 portfolio in ten days” hides two things: the market model it assumes, and the luck of the simulation that produced it. This engine lets you change the first and measures the second.",
+        },
+      ],
+    },
+    {
+      heading: "Idea",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            {
+              term: "How much could it lose?",
+              text: "Simulate thousands of possible futures and sort the losses. Value at risk (VaR) is the loss that only the worst 1% or 5% of futures exceed. Expected shortfall (ES) is the average loss in that tail.",
+            },
+            {
+              term: "How does it do against the market?",
+              text: "Stochastic Portfolio Theory, from Fernholz and Karatzas, works from each company's share of the total market. For portfolios built by its rules, such as one that tilts toward smaller companies, the gap to the market splits into two parts: the change in how evenly the market is spread, and a drift that builds up as stocks move against each other.",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      heading: "Build",
+      blocks: [
+        {
+          kind: "text",
+          text: "Four market models sit behind one interface, so the risk code never needs to know which one is running. Every portfolio is scored on the same simulated paths, so a gap between two portfolios does not come from separate random draws.",
+        },
+        {
+          kind: "list",
+          items: [
+            {
+              term: "Gaussian",
+              text: "Correlated normal returns with constant growth and covariance. The control.",
+            },
+            {
+              term: "Bootstrap",
+              text: "Replays blocks of past days, keeping the correlation between stocks.",
+            },
+            {
+              term: "Atlas",
+              text: "A company's growth and volatility depend on its size rank, not its name.",
+            },
+            {
+              term: "Volatility-stabilized",
+              text: "Smaller companies are more volatile, so ordinary time steps break down for tiny stocks. It uses exact squared Bessel transitions on a changed clock, and only the timing is approximated.",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "The engine also computes two quantities from the theory.",
+        },
+        {
+          kind: "list",
+          items: [
+            {
+              term: "Excess growth rate",
+              text: "What a portfolio's growth rate gains over the weighted average of its stocks' growth rates, because they do not move in lockstep.",
+            },
+            {
+              term: "Rank local times",
+              text: "A running measure of how much neighboring size ranks cross each other, estimated from market weights alone.",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "The core needs only NumPy and SciPy. A Yahoo Finance data layer and a Streamlit app are optional additions.",
+        },
+      ],
+    },
+    {
+      heading: "Checks",
+      blocks: [
+        {
+          kind: "text",
+          // The only place on the site that states the test count. Recount with
+          // pytest before changing it.
+          text: "The suite has 221 tests: hand-computed values, Hypothesis property tests, simulations compared with published formulas, and headless runs of the app.",
+        },
+        {
+          kind: "text",
+          text: "One group uses the Master Equation, which says the two parts must add up to the portfolio's lead on every path, not just on average. It covers 4 portfolios on 8 simulated 10-year Atlas markets, where both sides must agree to within 0.002 in log wealth on every day.",
+        },
+        {
+          kind: "figure",
+          figure: "master-equation",
+          title: "Two parts that must add up",
+          intro:
+            "A diversity-weighted portfolio, which tilts toward smaller companies, on one simulated 10-year path of a 10-stock Atlas market. Vertical axis: log wealth relative to the market.",
+          alt: "Line chart over 10 years. The portfolio's lead over the market ends at 0.236, made of 0.134 from drift and 0.102 from the change in diversity.",
+          caption:
+            "The parts match the lead to within 0.0001 on this path. The market is simulated, so the lead is not a claim about real returns.",
+        },
+      ],
+    },
+    {
+      heading: "Limits",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            {
+              term: "The error range covers simulation luck only",
+              text: "It says nothing about a wrong model or badly estimated inputs. It is reported for VaR, not for expected shortfall.",
+            },
+            {
+              term: "The Monte Carlo VaR is not backtested",
+              text: "The app's backtest, Kupiec's test, checks simpler one-day historical and Gaussian forecasts against past returns.",
+            },
+            {
+              term: "Short histories fail on arithmetic",
+              text: "With a 100-day lookback, a 99% historical VaR is exceeded on 1.98% of days even when returns are independent and identically distributed. The app shows that rate next to the test result.",
+            },
+            {
+              term: "Real markets are messier",
+              text: "Portfolios rebalance at every step with no trading costs, and a list of today's large companies leaves out the ones that shrank or failed.",
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** In display order. */
 export const projects: Project[] = [
   {
     slug: "lit-labs",
     name: "Lit Labs",
     summary:
       "Early-literacy web app for children ages 4 to 7, built with Purdue EPICS for the Boys & Girls Club of the Northern Indiana Corridor.",
+    card: {
+      line: "Early-literacy web app for the Boys & Girls Club of the Northern Indiana Corridor.",
+      facts: [
+        { value: "128", label: "phonics lessons" },
+        { value: "Ages 4 to 7", label: "early readers" },
+        { value: "Offline", label: "after one visit" },
+      ],
+    },
     context: "Purdue EPICS, Design Lead · Team of 8",
+    dates: "Jan 2026 – Present",
     tech: ["TypeScript", "React Native", "Expo", "Supabase", "Zustand", "Jest"],
-    bullets: [
-      "Drove the kid-friendly redesign and teacher progress tracking, added the engagement polish (success feedback, smoother letter tracing, shorter lessons), consolidated parallel feature branches and the database integration into one codebase, and set up the web deploy.",
-      "The app follows the UFLI Foundations phonics sequence across all 128 lessons, with activities for letter sounds, guided letter tracing, CVC word building, and sentence reading, plus a placement check that starts each reader at the right lesson.",
-      "Runs web-first on Chromebooks and tablets: a service worker keeps lessons working offline after one visit, and audio plays from pre-made clips with the device's speech voice as a fallback, so a lesson keeps going even when a clip is missing.",
-      "Curriculum data is generated from the team's lesson-plan spreadsheet with a validation step, and unit tests cover word segmentation, progression, placement, and the audio engine.",
-      "Designed with children's privacy in mind: no names, birthdates, photos, or audio are stored in any synced table, and grown-up settings sit behind a math question written out in words.",
-    ],
+    caseStudy: litLabsStudy,
     repo: "https://github.com/naks123/literacy-learning-app-",
     demo: "https://litlabs-purdue.vercel.app",
     liveDemo: {
       src: "https://litlabs-purdue.vercel.app",
-      prompt: "Try the real app. It is built for kids, so turn your sound on. Progress stays in this browser.",
+      prompt:
+        "This is the real app, not a recording. Turn your sound on, because Pip says the directions out loud. Progress stays in this browser.",
       tips: [
-        "Tap “Add a reader” and solve the grown-up math check. A wrong answer locks it for 30 seconds.",
+        "Press “Add a reader”, answer the times-table question, and use the OK button on the screen, not the Enter key. A wrong answer locks it for 30 seconds.",
         "Pick a nickname, then scroll down inside the app and press “Start from the beginning”.",
-        "Tap the paw on the path for the first lesson.",
+        "Press the paw on the path to play the first lesson.",
       ],
+      phone: {
+        note: "Lit Labs is made for Chromebooks and tablets, so it plays best on a larger screen.",
+        openLabel: "Open the app",
+        openNote: "Turn your phone sideways first. The app only runs in landscape, and some screens may not fit.",
+        stepsTitle: "The first lesson asks a child to:",
+        steps: [
+          "Meet the letter a and its sound, as in apple.",
+          "Hear the sound and tap the letter that makes it.",
+          "Trace the letter a with a finger.",
+          "Learn the word “the”, which cannot be fully sounded out.",
+          "Tap the pictures that start with the sound: apple, ant, alligator.",
+        ],
+      },
     },
   },
   {
     slug: "spt-risk-engine",
     name: "Stochastic Portfolio Theory Risk Engine",
     summary:
-      "Monte Carlo VaR/ES engine with a Stochastic Portfolio Theory layer, four pluggable simulation backends, and a Streamlit app. Built test-first, with the SPT layer checked against closed-form results from Fernholz and Karatzas.",
+      "A Python engine that simulates how much a portfolio could lose, shows how uncertain its value-at-risk estimate is, and tests its math against published formulas.",
+    card: {
+      line: "Monte Carlo VaR and expected shortfall in Python.",
+      facts: [
+        { value: "4", label: "market models" },
+        { value: "10,000", label: "simulated paths" },
+        { value: "VaR", label: "with an error range" },
+      ],
+    },
     tech: ["Python", "NumPy", "SciPy", "pytest", "Hypothesis", "Streamlit"],
-    bullets: [
-      "Built a Monte Carlo VaR/ES engine that runs 10,000-path scenarios at 95% or 99% confidence across four pluggable simulation backends: Cholesky-correlated Gaussian, historical block bootstrap, the rank-based Atlas model, and the volatility-stabilized model, which uses exact squared Bessel transitions. Each portfolio's VaR comes with a distribution-free confidence interval on the estimate itself.",
-      "Implemented the Fernholz–Karatzas Stochastic Portfolio Theory layer: the full quadratic-form excess growth rate, functionally generated portfolios, the Master Equation decomposition of performance relative to the market, and rank local times estimated from market weights alone.",
-      "Wrote 209 tests, including validation against closed-form results, a Master Equation check that must hold on every simulated path of the Atlas model, Hypothesis property tests, and statistical checks with tolerances sized to Monte Carlo error. Added Kupiec backtesting, a Yahoo Finance data layer with a parquet cache, a Streamlit app, and GitHub Actions CI.",
-    ],
+    caseStudy: riskEngineStudy,
     repo: "https://github.com/naks123/Stochastic-Portfolio-Theory-Engine",
+    riskDemo: true,
   },
   {
     slug: "gem-hunters",
     name: "Gem Hunters Game",
     summary:
-      "Web-based multidimensional reinforcement learning task. 216 trials per participant, deployed to 100+ participants via Prolific.",
+      "Web-based multidimensional reinforcement learning task. 216 trials per participant, completed by 100 participants recruited through Prolific.",
+    card: {
+      line: "Web-based reinforcement learning task.",
+      facts: [
+        { value: "100", label: "participants" },
+        { value: "216", label: "trials each" },
+        { value: "20,000+", label: "trials recorded" },
+      ],
+    },
     context: "Research experiment presented at Mount Sinai",
-    tech: ["Python", "JavaScript", "jsPsych", "Node.js"],
+    tech: ["JavaScript", "jsPsych", "Python"],
     bullets: [
-      "Built a web-based multidimensional reinforcement learning task in JavaScript using jsPsych where participants completed 216 trials each to learn reward rules that were changed between rounds.",
-      "Engineered randomized experiment logic and data collection pipelines, implementing probabilistic reward schedules (80/20) and reaction time logging across 20,000+ trials, enabling precise measurement of learning performance.",
-      "Deployed the experiment to 100+ participants via Prolific and analyzed response patterns, producing statistically usable data that was presented to 40+ professors, PhD students, and graduate researchers at Mount Sinai.",
+      "Worked on the task in JavaScript with jsPsych. Participants learn reward rules that change between rounds.",
+      "The task uses randomized experiment logic, probabilistic reward schedules (80/20), and reaction time logging. The study recorded 20,000+ trials from 100 participants recruited through Prolific.",
+      "Analyzed response patterns in Python and presented the work at Mount Sinai.",
     ],
   },
 ];
