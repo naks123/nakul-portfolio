@@ -26,10 +26,10 @@ export const experience: Experience[] = [
     role: "Design Lead",
     start: "Jan 2026",
     end: "Present",
-    summary: "Gamified early-literacy app. Flutter, Firebase. Team of 8.",
+    summary: "Gamified early-literacy web app. TypeScript, React Native (Expo), Supabase. Team of 8.",
     bullets: [
-      "Lead a team of 8 students to develop a gamified early literacy application for the Boys & Girls Club of Northern Indiana Corridor, aligning structured learning modules and UI workflows with the UFLI phonics curriculum to support classroom and at-home literacy development.",
-      "Engineer core application features using the Flutter + Firebase stack, including sound identification exercises, CVC word construction, guided tracing interfaces, diagnostic placement logic, and level-based reward progression; implemented scalable backend data models to track student progress and support adaptive learning pathways.",
+      "Designed a gamified early-literacy web app with a team of 8 for the Boys & Girls Club of the Northern Indiana Corridor. The app follows all 128 lessons of the UFLI Foundations phonics sequence for children ages 4 to 7.",
+      "Drove the kid-friendly redesign and teacher progress tracking, and merged parallel feature branches and the Supabase integration into one TypeScript, React Native (Expo) codebase covering letter sounds, CVC word building, letter tracing, and a placement check.",
     ],
   },
   {

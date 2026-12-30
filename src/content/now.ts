@@ -32,7 +32,7 @@ export const now = {
     },
     {
       label: "Side project",
-      text: "I am building a Stochastic Portfolio Theory risk engine test-first. The Atlas model simulator now passes its validation tests, which were written from closed-form results, and next I am building the rest of the analytics layer and the risk layer on top of it.",
+      text: "I just finished a Stochastic Portfolio Theory risk engine, built test-first from written derivations. It simulates markets with four backends and reports VaR and expected shortfall, with a confidence interval on each VaR estimate. A Streamlit app compares portfolio risk on simulated and real market data.",
       href: "/projects/spt-risk-engine",
       linkLabel: "The risk engine project",
     },

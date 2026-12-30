@@ -27,17 +27,19 @@ export default function ProjectCard({
     <article
       data-reveal
       style={{ "--reveal-index": index } as React.CSSProperties}
-      className="group relative flex min-h-[21rem] flex-col overflow-hidden rounded-card border border-line bg-surface p-8 transition-colors duration-(--duration-hover) hover:border-line-strong sm:p-10"
+      className="group relative isolate flex min-h-[21rem] flex-col overflow-hidden rounded-card border border-line bg-surface p-8 transition-colors duration-(--duration-hover) hover:border-line-strong sm:p-10"
     >
-      {/* Abstract accent glow, cropped by the card edge. */}
+      {/* Abstract accent glow, cropped by the card edge. -z-10 inside the card's own
+          stacking context (isolate) keeps it above the card background and below the text. */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -right-24 -bottom-32 size-80 rounded-full bg-radial ${GLOW[tone]} to-transparent to-65% opacity-35 blur-2xl transition-opacity duration-(--duration-hover) group-hover:opacity-55`}
+        className={`pointer-events-none absolute -z-10 -right-24 -bottom-32 size-80 rounded-full bg-radial ${GLOW[tone]} to-transparent to-65% opacity-35 blur-2xl transition-opacity duration-(--duration-hover) group-hover:opacity-55`}
       />
 
-      <div className="relative flex items-start justify-between gap-6">
+      <div className="flex items-start justify-between gap-6">
         <h3 className="text-h3 font-medium">
-          {/* Stretched link: the whole card is clickable, one tab stop. */}
+          {/* Stretched link: the overlay is positioned against the article (nothing between
+              them is positioned), so the whole card is clickable with one tab stop. */}
           <Link
             href={`/projects/${project.slug}`}
             className="after:absolute after:inset-0 after:content-['']"
@@ -55,9 +57,9 @@ export default function ProjectCard({
         </span>
       </div>
 
-      <p className="relative mt-4 max-w-md text-ink-muted">{project.summary}</p>
+      <p className="mt-4 max-w-md text-ink-muted">{project.summary}</p>
 
-      <div className="relative mt-auto pt-10">
+      <div className="mt-auto pt-10">
         <TagList items={project.tech} />
       </div>
     </article>

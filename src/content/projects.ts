@@ -64,11 +64,12 @@ export const projects: Project[] = [
     slug: "spt-risk-engine",
     name: "Stochastic Portfolio Theory Risk Engine",
     summary:
-      "Monte Carlo VaR/ES engine with four pluggable simulation backends, two of them rank-based Stochastic Portfolio Theory models.",
-    tech: ["Python", "NumPy", "SciPy", "pytest", "Streamlit"],
+      "Monte Carlo VaR/ES engine with a Stochastic Portfolio Theory layer, four pluggable simulation backends, and a Streamlit app. Built test-first, with the SPT layer checked against closed-form results from Fernholz and Karatzas.",
+    tech: ["Python", "NumPy", "SciPy", "pytest", "Hypothesis", "Streamlit"],
     bullets: [
-      "Building a Monte Carlo VaR/ES engine generating 10,000+ path scenarios at 95%/99% confidence across four pluggable simulation backends (Cholesky-correlated Gaussian, historical bootstrap, and two rank-based models from Fernholz–Karatzas Stochastic Portfolio Theory), reporting confidence intervals on the VaR estimate itself.",
-      "Encoded three closed-form theorem targets as failing tests before writing simulator code, with 200-case property tests per invariant; identified an off-diagonal covariance error in the leading open-source SPT implementation.",
+      "Built a Monte Carlo VaR/ES engine that runs 10,000-path scenarios at 95% or 99% confidence across four pluggable simulation backends: Cholesky-correlated Gaussian, historical block bootstrap, the rank-based Atlas model, and the volatility-stabilized model, which uses exact squared Bessel transitions. Each portfolio's VaR comes with a distribution-free confidence interval on the estimate itself.",
+      "Implemented the Fernholz–Karatzas Stochastic Portfolio Theory layer: the full quadratic-form excess growth rate, functionally generated portfolios, the Master Equation decomposition of performance relative to the market, and rank local times estimated from market weights alone.",
+      "Wrote 209 tests, including validation against closed-form results, a Master Equation check that must hold on every simulated path of the Atlas model, Hypothesis property tests, and statistical checks with tolerances sized to Monte Carlo error. Added Kupiec backtesting, a Yahoo Finance data layer with a parquet cache, a Streamlit app, and GitHub Actions CI.",
     ],
     repo: "https://github.com/naks123/Stochastic-Portfolio-Theory-Engine",
   },
