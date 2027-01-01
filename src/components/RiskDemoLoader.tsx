@@ -12,7 +12,7 @@ import { Suspense } from "react";
 const RiskDemo = dynamic(() =>
   // Without this, a demo that fails to load would take the whole page down with it.
   import("./RiskDemo").catch(() => ({
-    default: () => <p className="mb-6 text-ink-muted">The demo did not load. Reload the page to try again.</p>,
+    default: () => <p className="border-t border-line py-(--space-section) text-ink-muted">The demo did not load. Reload the page to try again.</p>,
   })),
 );
 
@@ -22,12 +22,12 @@ export default function RiskDemoLoader() {
   // It also means that the demo only appears with JavaScript, so the note sits outside.
   return (
     <>
-      <noscript>
-        <p className="mb-6 text-ink-muted">The risk demo needs JavaScript.</p>
-      </noscript>
       <Suspense>
         <RiskDemo />
       </Suspense>
+      <noscript>
+        <p className="border-t border-line py-(--space-section) text-ink-muted">The risk demo needs JavaScript.</p>
+      </noscript>
     </>
   );
 }

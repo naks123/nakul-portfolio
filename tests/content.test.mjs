@@ -1,5 +1,6 @@
 // Checks on src/content that TypeScript can't make. Run: npm test
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
@@ -69,10 +70,25 @@ test("internal links and files in the content exist", () => {
     const found = routes.has(href.split("#")[0]) || existsSync(path.join(root, "public", href));
     assert.ok(found, `No page or file for ${href}`);
   }
-  const files = [profile.resume, ...projects.flatMap((p) => p.images ?? []).map((i) => i.src)];
+  const files = projects.flatMap((p) => [...(p.images ?? []), ...(p.liveDemo?.still ? [p.liveDemo.still] : [])]).map((i) => i.src);
   for (const file of files) {
     assert.ok(existsSync(path.join(root, "public", file)), `Missing public${file}`);
   }
+});
+
+test("figures to emphasize are spelled as in their text", () => {
+  const marked = [
+    ...[...experience, ...projects].map(({ result }) => result),
+    ...experience.flatMap(({ bullets }) => bullets.filter((b) => b.figure).map((b) => ({ text: b.text, figures: [b.figure] }))),
+  ];
+  for (const { text, figures } of marked) {
+    for (const figure of figures) assert.ok(text.includes(figure), `"${figure}" is not in "${text}"`);
+  }
+});
+
+test("cars.ts matches the script that draws it", () => {
+  const run = spawnSync(process.execPath, [path.join(root, "scripts/make-cars.mjs"), "--check"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
 });
 
 test("no em dashes in src or the README", () => {

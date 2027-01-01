@@ -22,7 +22,7 @@ after(() => browser?.close());
 const backgrounds = {};
 const links = new Set();
 
-for (const theme of ["dark", "light"]) {
+for (const theme of ["light", "dark"]) {
   for (const route of routes) {
     test(`${route} in ${theme}`, async () => {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -42,7 +42,7 @@ for (const theme of ["dark", "light"]) {
         await page.locator(`button[aria-label="Switch to ${other} theme"]`).first().waitFor({ state: "attached" });
 
         const seen = await page.evaluate(() => ({
-          theme: document.documentElement.dataset.theme ?? "dark",
+          theme: document.documentElement.dataset.theme ?? "light",
           background: getComputedStyle(document.body).backgroundColor,
           headings: document.querySelectorAll("h1").length,
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -82,12 +82,12 @@ test("every internal link resolves", async () => {
 test("only the list scrolls in the jump menu", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    // The server sends the label for the dark theme. With light saved, the label
+    // The server sends the label for the light theme. With dark saved, the label
     // changes once React has hydrated, which is when the shortcut starts to work.
-    await page.addInitScript(() => localStorage.setItem("theme", "light"));
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
     await page.goto(base, { waitUntil: "load" });
     const dialog = page.locator("dialog[open]");
-    await page.locator('button[aria-label="Switch to dark theme"]').first().waitFor({ state: "attached" });
+    await page.locator('button[aria-label="Switch to light theme"]').first().waitFor({ state: "attached" });
     await page.keyboard.press("Control+k");
     await dialog.waitFor();
     const hidden = await dialog.evaluate((el) => el.scrollHeight - el.clientHeight);
@@ -100,9 +100,9 @@ test("only the list scrolls in the jump menu", async () => {
 test("the jump menu keeps the search while you use the mouse", async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
-    await page.addInitScript(() => localStorage.setItem("theme", "light"));
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
     await page.goto(base, { waitUntil: "load" });
-    await page.locator('button[aria-label="Switch to dark theme"]').first().waitFor({ state: "attached" });
+    await page.locator('button[aria-label="Switch to light theme"]').first().waitFor({ state: "attached" });
     await page.keyboard.press("Control+k");
     const dialog = page.locator("dialog[open]");
     const input = dialog.locator("input");
@@ -129,12 +129,129 @@ test("the jump menu keeps the search while you use the mouse", async () => {
   }
 });
 
+test("nothing scrolls sideways on the narrowest touch phone, and the menu stays on one line", async () => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    for (const route of routes) {
+      await page.goto(base + route, { waitUntil: "load" });
+      const seen = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        rows: new Set([...document.querySelectorAll('nav[aria-label="Main"] a')].map((a) => a.getBoundingClientRect().top)).size,
+      }));
+      assert.ok(seen.width <= 320, `${route} is ${seen.width}px wide`);
+      assert.equal(seen.rows, 1, `The menu wraps on ${route}`);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+test("the home page survives a car canvas that has no size at first", async () => {
+  for (const how of ["hidden", "print"]) {
+    const page = await browser.newPage();
+    try {
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      if (how === "print") await page.emulateMedia({ media: "print" });
+      else {
+        await page.addInitScript(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(".car-stage { display: none !important }");
+          document.adoptedStyleSheets = [sheet];
+        });
+      }
+      await page.goto(base, { waitUntil: "load" });
+      await page.locator(".car-stage[data-live]").waitFor({ state: "attached" });
+      assert.ok(await page.locator("h1").isVisible(), how);
+
+      // A car picked meanwhile is the one that shows once there is room.
+      await page.locator('[role="radio"]', { hasText: "Van" }).evaluate((el) => el.click());
+      if (how === "print") await page.emulateMedia({ media: "screen" });
+      else await page.evaluate(() => (document.adoptedStyleSheets = []));
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector(".car-canvas");
+        const { data } = canvas.getContext("2d").getImageData(canvas.width / 2, canvas.height / 2, 1, 1);
+        return data[3] === 255;
+      });
+      assert.deepEqual(errors, [], how);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
+test("two letters in the jump menu match names, not the start of a keyword", async () => {
+  const page = await browser.newPage();
+  try {
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.goto(base, { waitUntil: "load" });
+    await page.locator('button[aria-label="Switch to light theme"]').first().waitFor({ state: "attached" });
+    await page.keyboard.press("Control+k");
+    const dialog = page.locator("dialog[open]");
+    const results = async (query) => {
+      await dialog.locator("input").fill(query);
+      return (await dialog.locator('[role="option"]').allInnerTexts()).join("\n");
+    };
+    assert.equal(await results("cv"), "");
+    assert.match(await results("cvar"), /Risk Engine/);
+    assert.match(await results("li"), /Lit Labs[^]*LinkedIn/);
+  } finally {
+    await page.close();
+  }
+});
+
 test("the risk engine page says that the demo needs JavaScript", async () => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
     await page.goto(`${base}/projects/spt-risk-engine`, { waitUntil: "load" });
     assert.match(await page.locator("main").innerText(), /The risk demo needs JavaScript/);
+  } finally {
+    await context.close();
+  }
+});
+
+test("the still car shows whenever the animation can't or shouldn't run", async () => {
+  const noCanvas = () => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  };
+  const cases = { "no JavaScript": { javaScriptEnabled: false }, "reduced motion": { reducedMotion: "reduce" }, "no canvas": {} };
+  for (const [name, options] of Object.entries(cases)) {
+    const context = await browser.newContext(options);
+    try {
+      if (name === "no canvas") await context.addInitScript(noCanvas);
+      const page = await context.newPage();
+      await page.goto(base, { waitUntil: "load" });
+      await page.locator(".car-still-body").waitFor({ state: "visible", timeout: 2_000 });
+      assert.ok(await page.locator(".car-canvas").isHidden(), name);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("the car opens on an empty road, then the canvas takes over", async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(base, { waitUntil: "load" });
+    await page.locator(".car-canvas").waitFor({ state: "visible" });
+    assert.ok(await page.locator(".car-still-body").isHidden());
+  } finally {
+    await page.close();
+  }
+});
+
+test("light is the default, and every page sends the content security policy", async () => {
+  const context = await browser.newContext({ colorScheme: "dark" });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(base, { waitUntil: "load" });
+    assert.ok(response.headers()["content-security-policy"]);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme ?? "light"), "light");
   } finally {
     await context.close();
   }

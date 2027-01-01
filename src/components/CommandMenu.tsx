@@ -28,23 +28,25 @@ export type CommandItem = {
 // Typed text and item text are split the same way, so "risk-engine" and "vip," still match.
 const toWords = (text = "") => text.toLowerCase().split(/[^a-z0-9+#]+/).filter(Boolean);
 
-/** Dropped from a query, so "contact info for the resume" still finds something. */
+/** Dropped from a query, so "contact info for him" still finds something. */
 const FILLER = new Set(
   "a about an and are at by can did do does for from he him his how i in info is it me my nakul iyer of on or show the to was what where which who with you your".split(" "),
 );
 
 /** 2 for a whole word, 1 for the start of one ("lit" finds Lit Labs, not "split"), 0 for neither. */
-function wordMatch(words: string[], typed: string) {
+function wordMatch(words: string[], typed: string, isName: boolean) {
   // Lets "deepfakes" find "deepfake". Short words such as "css" are left alone.
   const singular = typed.length > 4 && typed.endsWith("s") ? typed.slice(0, -1) : typed;
   if (words.includes(typed) || words.includes(singular)) return 2;
+  // Two letters start too many unrelated words ("cv" is not CVaR), so there they only count in a name.
+  if (typed.length < 3 && !isName) return 0;
   return words.some((word) => word.startsWith(typed) || word.startsWith(singular)) ? 1 : 0;
 }
 
 /** Best match for one typed word. The name beats keywords, which beat the description. */
 function wordScore(fields: string[][], typed: string) {
   const weights = [100, 30, 10, 1];
-  return Math.max(...fields.map((words, i) => wordMatch(words, typed) * weights[i]));
+  return Math.max(...fields.map((words, i) => wordMatch(words, typed, i === 0) * weights[i]));
 }
 
 /** Every typed word must match somewhere in the item. Best matches first; ties keep the list's order. */
@@ -71,7 +73,7 @@ export function search(items: CommandItem[], query: string) {
     .map(({ item }) => item);
 }
 
-const isInternal = (href: string) => href.startsWith("/") && !href.endsWith(".pdf");
+const isInternal = (href: string) => href.startsWith("/");
 const opensNewTab = (href: string) => !isInternal(href) && !href.startsWith("mailto:");
 
 /* Platform-specific shortcut hint. The server snapshot keeps server and client
@@ -195,7 +197,7 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
         onClick={open}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        className="needs-js inline-flex items-center justify-center gap-2 rounded-pill border border-line-strong px-3 py-2 text-sm text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+        className="needs-js inline-flex h-9 items-center justify-center gap-2 rounded-card border border-line px-3 text-sm text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink pointer-coarse:h-11 pointer-coarse:min-w-11"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
@@ -210,7 +212,7 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
       <dialog
         ref={dialogRef}
         aria-label="Jump to a page, project, role, or link"
-        className="command-menu m-auto mt-3 w-[min(36rem,calc(100vw-2rem))] rounded-card border border-line-strong bg-surface p-0 text-ink shadow-(--shadow-pop) sm:mt-[12vh]"
+        className="command-menu m-auto mt-3 w-[min(36rem,calc(100vw-2rem))] rounded-card border border-line-strong bg-bg p-0 text-ink shadow-(--shadow-pop) sm:mt-[12vh]"
         // Fires however the menu closes (Esc, backdrop, a choice), so a
         // reopened menu always starts empty.
         onClose={() => {
@@ -286,7 +288,7 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
                 onClick={() => go(item)}
                 // relative keeps the sr-only text below inside the list. Without it, the
                 // whole dialog scrolls and the search box can slide out of view.
-                className={`relative flex cursor-pointer items-center justify-between gap-4 rounded-xl px-4 py-3 ${
+                className={`relative flex cursor-pointer items-center justify-between gap-4 rounded-card px-4 py-3 ${
                   selected ? "bg-surface-2 text-ink" : "text-ink-muted"
                 }`}
               >
@@ -308,7 +310,7 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
                     ) : null}
                   </span>
                 </span>
-                <span className="shrink-0 text-label text-ink-subtle uppercase">{item.group}</span>
+                <span className="shrink-0 text-label text-ink-subtle">{item.group}</span>
               </li>
             );
           })}

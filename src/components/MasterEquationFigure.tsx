@@ -19,8 +19,8 @@ type Props = Omit<Extract<CaseStudyBlock, { kind: "figure" }>, "kind" | "figure"
 /** One simulated path: the portfolio's lead over the market and the two parts that add up to it. */
 export default function MasterEquationFigure({ title, intro, alt, caption }: Props) {
   return (
-    <figure className="border-t border-line pt-6 sm:rounded-card sm:border sm:bg-bg sm:p-(--space-card)">
-      <h3 className="text-lead font-medium">{title}</h3>
+    <figure className="mt-4 border-t border-line pt-6">
+      <h3 className="text-h3 font-medium">{title}</h3>
       <p className="mt-3 max-w-measure text-ink-muted">{intro}</p>
 
       {/* The legend doubles as the result: where each line ends, written as the sum. */}
@@ -28,7 +28,7 @@ export default function MasterEquationFigure({ title, intro, alt, caption }: Pro
         {SERIES.map((series) => (
           <li key={series.key} className="flex items-end gap-4">
             {series.joiner ? (
-              <span className="w-4 text-center text-2xl leading-8 text-ink-subtle">{series.joiner}</span>
+              <span className="w-4 text-center text-h2 leading-8 text-ink-subtle">{series.joiner}</span>
             ) : null}
             <span className={series.joiner ? undefined : "pl-8 sm:pl-0"}>
               <span className="flex items-center gap-2 text-sm text-ink-muted">
@@ -37,7 +37,7 @@ export default function MasterEquationFigure({ title, intro, alt, caption }: Pro
                 </svg>
                 {series.label}
               </span>
-              <span className="block text-2xl font-medium text-ink tabular-nums">
+              <span className="block text-h2 font-medium text-ink tabular-nums">
                 {data[series.key].at(-1)?.toFixed(3)}
               </span>
             </span>
@@ -87,11 +87,11 @@ export default function MasterEquationFigure({ title, intro, alt, caption }: Pro
 
       <details className="mt-4 text-sm text-ink-muted">
         <summary className="w-fit cursor-pointer py-2 font-medium text-ink pointer-coarse:py-3">Yearly values</summary>
-        <table className="mt-2 w-full max-w-measure text-right tabular-nums">
+        <table className="mt-2 w-full max-w-measure table-fixed text-right tabular-nums">
           <thead className="text-ink-subtle">
             <tr>
               {["Year", "Lead", "Drift", "Diversity"].map((heading) => (
-                <th key={heading} scope="col" className="py-1 font-normal first:text-left">
+                <th key={heading} scope="col" className="py-1 font-normal first:w-[10%] first:text-left">
                   {heading}
                 </th>
               ))}

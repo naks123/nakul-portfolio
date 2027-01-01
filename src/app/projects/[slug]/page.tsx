@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ParkedCar } from "@/components/cars/PixelCar";
 import CaseStudy from "@/components/CaseStudy";
 import Container from "@/components/Container";
+import Section from "@/components/Section";
 import Figures from "@/components/Figures";
 import JsonLd from "@/components/JsonLd";
 import LiveDemo from "@/components/LiveDemo";
-import Pill from "@/components/Pill";
 import RiskDemoLoader from "@/components/RiskDemoLoader";
-import SplitWords from "@/components/SplitWords";
-import TagList from "@/components/TagList";
+import TextLink, { linkClass } from "@/components/TextLink";
 import { getProject, projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { projectJsonLd } from "@/lib/structured-data";
@@ -43,61 +44,44 @@ export default async function ProjectPage({ params }: Params) {
   if (!project) notFound();
 
   const [lead, ...rest] = project.images ?? [];
-  const ongoing = project.dates?.endsWith("Present") ? "In\u00a0progress" : null;
-  const eyebrow = [project.context, ongoing, project.dates].filter(Boolean).join(" · ");
+  // No-break spaces keep the dates on one line.
+  const eyebrow = [project.context, project.dates?.replaceAll(" ", "\u00a0")].filter(Boolean).join(" · ");
 
   return (
-    <Container className="pb-(--space-section) print:pb-0">
+    <Container>
       <JsonLd data={projectJsonLd(project)} />
       <article>
-        <header className="pt-[clamp(3rem,8vw,6rem)] pb-[clamp(2.5rem,6vw,4rem)]">
-          <Pill href="/projects" variant="outline" size="sm">
+        <header
+          // A screenshot has no hairline of its own for the car to stand on.
+          className={`relative pt-10 pb-14 sm:pt-12 ${lead && !project.liveDemo && !project.riskDemo ? "mb-(--space-section) border-b border-line" : ""}`}
+        >
+          <Link href="/projects" className={`${linkClass} text-label`}>
             ← Projects
-          </Pill>
-          {eyebrow ? (
-            <p data-reveal className="mt-10 text-label text-ink-subtle uppercase">
-              {eyebrow}
+          </Link>
+          <h1 className="mt-8 max-w-3xl text-title font-medium">{project.name}</h1>
+          {eyebrow ? <p className="mt-3 text-label text-ink-subtle">{eyebrow}</p> : null}
+          <p className="mt-4 max-w-measure text-lead text-ink-muted">{project.summary}</p>
+          <p className="mt-3 text-label text-ink-subtle">{project.tech.join(", ")}</p>
+          {project.demo || project.repo ? (
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              {project.demo ? <TextLink href={project.demo}>Live app ↗</TextLink> : null}
+              {project.repo ? <TextLink href={project.repo}>Source on GitHub ↗</TextLink> : null}
             </p>
           ) : null}
-          <h1
-            data-reveal="words"
-            className={`${eyebrow ? "mt-4" : "mt-10"} text-h2 font-medium`}
-          >
-            <SplitWords text={project.name} />
-          </h1>
-          <p data-reveal className="mt-6 max-w-2xl text-lead text-ink-muted">
-            {project.summary}
-          </p>
-          <div data-reveal className="mt-8">
-            <TagList items={project.tech} />
-          </div>
-          {project.demo || project.repo ? (
-            <div data-reveal className="mt-8 flex flex-wrap gap-3">
-              {project.demo ? (
-                <Pill href={project.demo} external>
-                  Live site ↗
-                </Pill>
-              ) : null}
-              {project.repo ? (
-                <Pill href={project.repo} variant="outline" external>
-                  Source on GitHub ↗
-                </Pill>
-              ) : null}
-            </div>
-          ) : null}
+          <ParkedCar id={project.car} />
         </header>
 
         {project.liveDemo ? <LiveDemo demo={project.liveDemo} name={project.name} /> : null}
         {project.riskDemo ? <RiskDemoLoader /> : null}
 
         {lead ? (
-          <figure data-reveal className="mb-6 overflow-hidden rounded-card border border-line bg-surface">
+          <figure className="mb-(--space-section) overflow-hidden rounded-card border border-line">
             <Image
               src={lead.src}
               alt={lead.alt}
               width={lead.width}
               height={lead.height}
-              sizes="(min-width: 80rem) 76rem, 100vw"
+              sizes="(min-width: 64rem) 60rem, 100vw"
               loading="eager"
               className="h-auto w-full"
             />
@@ -107,42 +91,27 @@ export default async function ProjectPage({ params }: Params) {
         {project.caseStudy ? (
           <CaseStudy study={project.caseStudy} />
         ) : project.bullets?.length ? (
-          <section
-            data-reveal
-            aria-labelledby="details"
-            className="grid gap-6 rounded-card border border-line bg-surface p-(--space-card) lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-x-16"
-          >
-            <h2 id="details" className="self-start text-h3 font-medium">
-              Details
-            </h2>
-            <ul className="flex flex-col gap-5">
+          <Section headingId="details" heading="Details">
+            <ul className="flex max-w-measure flex-col gap-4 text-ink-muted">
               {project.bullets.map((bullet) => (
-                <li key={bullet} className="flex gap-3 text-ink-muted">
-                  <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent" />
-                  <span className="max-w-measure">
-                    <Figures text={bullet} />
-                  </span>
+                <li key={bullet}>
+                  <Figures text={bullet} />
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
         ) : null}
 
         {rest.length ? (
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {rest.map((image, i) => (
-              <figure
-                key={image.src}
-                data-reveal
-                style={{ "--reveal-index": i } as React.CSSProperties}
-                className="overflow-hidden rounded-card border border-line bg-surface"
-              >
+          <div className="grid gap-6 pb-(--space-section) md:grid-cols-2">
+            {rest.map((image) => (
+              <figure key={image.src} className="overflow-hidden rounded-card border border-line">
                 <Image
                   src={image.src}
                   alt={image.alt}
                   width={image.width}
                   height={image.height}
-                  sizes="(min-width: 48rem) 38rem, 100vw"
+                  sizes="(min-width: 48rem) 30rem, 100vw"
                   className="h-auto w-full"
                 />
               </figure>

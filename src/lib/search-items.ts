@@ -1,7 +1,6 @@
 import type { CommandItem } from "@/components/CommandMenu";
-import { experienceAnchor } from "@/components/ExperienceItem";
 import { education } from "@/content/education";
-import { experience } from "@/content/experience";
+import { experience, experienceAnchor } from "@/content/experience";
 import { navigation } from "@/content/navigation";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
@@ -36,8 +35,6 @@ const ABOUT_TEXT = [
   education.degree,
   ...education.coursework,
   ...skills.flatMap((group) => group.items),
-  // Here rather than in KEYWORDS, so "cv" finds the resume itself first.
-  "resume cv",
 ].join(" ");
 
 /**
@@ -72,7 +69,6 @@ export const searchItems: CommandItem[] = [
     detail: `${item.role}. ${item.summary}`,
     keywords: roleKeywords(item.org),
   })),
-  { label: "Resume", group: "Link", href: profile.resume, keywords: "cv curriculum vitae pdf download" },
   { label: "Email", group: "Link", href: `mailto:${profile.email}`, keywords: `contact hire mail message ${profile.email}` },
   { label: "GitHub", group: "Link", href: profile.github, keywords: `code source repositories repos ${profile.githubUser}` },
   { label: "LinkedIn", group: "Link", href: profile.linkedin, keywords: "contact connect profile" },

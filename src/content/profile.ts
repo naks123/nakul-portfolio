@@ -17,5 +17,4 @@ export const profile = {
   linkedinLabel: "linkedin.com/in/iyernakul",
   devpost: "https://devpost.com/iyerrnakul",
   devpostLabel: "devpost.com/iyerrnakul",
-  resume: "/Iyer_Nakul.pdf",
 } as const;

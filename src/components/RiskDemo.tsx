@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Section from "@/components/Section";
 import {
   equalCovariance,
   histogram,
@@ -103,134 +104,127 @@ export default function RiskDemo() {
   const percent = settings.alpha * 100;
 
   return (
-    <section aria-labelledby="risk-demo" className="mb-6">
-      <h2 id="risk-demo" className="text-label text-ink-subtle uppercase">
-        Try it
-      </h2>
-      <div className="mt-4 rounded-card border border-line bg-surface p-(--space-card)">
-        <p className="max-w-2xl text-lead text-ink-muted">
-          How much could $100,000 in three stocks lose?{" "}
-          <span className="print:hidden">
-            Change the settings and the simulation reruns in your browser.
-          </span>
-        </p>
-        {/* Paper has no sliders, so it states what they were set to. */}
-        <p className="needs-js hidden text-sm text-ink-muted print:block">
-          {`Simulated with ${settings.volatility}% volatility a year for each stock, ${(settings.correlation / 100).toFixed(2)} correlation, a horizon of ${plural(settings.days)}, and ${settings.paths.toLocaleString("en-US")} paths.`}
-        </p>
+    <Section headingId="risk-demo" heading="Try it">
+      <p className="max-w-measure text-lead text-ink">
+        How much could $100,000 in three stocks lose?{" "}
+        <span className="print:hidden">
+          Change the settings and the simulation reruns in your browser.
+        </span>
+      </p>
+      {/* Paper has no sliders, so it states what they were set to. */}
+      <p className="needs-js hidden text-label text-ink-muted print:block">
+        {`Simulated with ${settings.volatility}% volatility a year for each stock, ${(settings.correlation / 100).toFixed(2)} correlation, a horizon of ${plural(settings.days)}, and ${settings.paths.toLocaleString("en-US")} paths.`}
+      </p>
 
-        <div className="needs-js mt-8 grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
-          {/* Results come first so a phone shows the chart above the sliders that move it. */}
-          <div className="min-w-0 lg:order-last">
-            <dl className="grid grid-cols-2 items-end gap-x-6 gap-y-4 sm:grid-cols-[5fr_5fr_9fr] sm:gap-x-4">
-              <Stat term={`${percent}% VaR`} value={result && dollars(result.valueAtRisk)} />
-              <Stat term="Expected shortfall" value={result && dollars(result.expectedShortfall)} />
-              <Stat
-                wide
-                term="95% interval on VaR"
-                value={
-                  result &&
-                  (result.interval ? (
-                    // Each amount stays whole; the range may wrap around "to".
-                    <>
-                      <span className="whitespace-nowrap">{dollars(result.interval[0])}</span> to{" "}
-                      <span className="whitespace-nowrap">{dollars(result.interval[1])}</span>
-                    </>
-                  ) : (
-                    "Too few paths"
-                  ))
-                }
-              />
-            </dl>
-            <Chart result={result} />
-          </div>
-          <div className="grid grid-cols-1 content-start gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-1 print:hidden">
-            <Slider
-              label="Volatility of each stock"
-              value={settings.volatility}
-              min={10}
-              max={60}
-              text={`${settings.volatility}% a year`}
-              onChange={(volatility) => set({ volatility })}
-            />
-            <Slider
-              label="Correlation between them"
-              value={settings.correlation}
-              min={0}
-              max={95}
-              step={5}
-              text={(settings.correlation / 100).toFixed(2)}
-              onChange={(correlation) => set({ correlation })}
-            />
-            <Slider
-              label="Horizon"
-              value={settings.days}
-              min={1}
-              max={MAX_DAYS}
-              text={plural(settings.days)}
-              onChange={(days) => set({ days })}
-            />
-            <Choice
-              label="Simulated paths"
-              options={PATH_CHOICES}
-              value={settings.paths}
-              format={(n) => n.toLocaleString("en-US")}
-              onChange={(paths) => set({ paths })}
-            />
-            <Choice
-              label="Confidence level"
-              options={[0.95, 0.99]}
-              value={settings.alpha}
-              format={(a) => `${a * 100}%`}
-              onChange={(alpha) => set({ alpha })}
-            />
-            <button
-              type="button"
-              onClick={() => setSeed((s) => s + 1)}
-              className="min-h-11 self-end justify-self-start rounded-pill border border-line-strong px-5 text-sm font-medium text-ink transition-colors duration-(--duration-hover) hover:border-ink hover:bg-surface-2"
-            >
-              Draw new random paths
-            </button>
-          </div>
+      <div className="needs-js mt-6">
+        {/* Results come first, so that the chart shows above the sliders that move it. */}
+        <dl className="grid grid-cols-2 items-end gap-x-6 gap-y-4 sm:grid-cols-[5fr_5fr_9fr] sm:gap-x-4">
+          <Stat term={`${percent}% VaR`} value={result && dollars(result.valueAtRisk)} />
+          <Stat term="Expected shortfall" value={result && dollars(result.expectedShortfall)} />
+          <Stat
+            wide
+            term="95% interval on VaR"
+            value={
+              result &&
+              (result.interval ? (
+                // Each amount stays whole; the range may wrap around "to".
+                <>
+                  <span className="whitespace-nowrap">{dollars(result.interval[0])}</span> to{" "}
+                  <span className="whitespace-nowrap">{dollars(result.interval[1])}</span>
+                </>
+              ) : (
+                "Too few paths"
+              ))
+            }
+          />
+        </dl>
+        <Chart result={result} />
+        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 sm:items-end lg:grid-cols-3 print:hidden">
+          <Slider
+            label="Volatility of each stock"
+            value={settings.volatility}
+            min={10}
+            max={60}
+            text={`${settings.volatility}% a year`}
+            onChange={(volatility) => set({ volatility })}
+          />
+          <Slider
+            label="Correlation between them"
+            value={settings.correlation}
+            min={0}
+            max={95}
+            step={5}
+            text={(settings.correlation / 100).toFixed(2)}
+            onChange={(correlation) => set({ correlation })}
+          />
+          <Slider
+            label="Horizon"
+            value={settings.days}
+            min={1}
+            max={MAX_DAYS}
+            text={plural(settings.days)}
+            onChange={(days) => set({ days })}
+          />
+          <Choice
+            label="Simulated paths"
+            options={PATH_CHOICES}
+            value={settings.paths}
+            format={(n) => n.toLocaleString("en-US")}
+            onChange={(paths) => set({ paths })}
+          />
+          <Choice
+            label="Confidence level"
+            options={[0.95, 0.99]}
+            value={settings.alpha}
+            format={(a) => `${a * 100}%`}
+            onChange={(alpha) => set({ alpha })}
+          />
+          <button
+            type="button"
+            onClick={() => setSeed((s) => s + 1)}
+            className="min-h-11 self-end justify-self-start rounded-card border border-line-strong px-5 text-sm font-medium text-ink transition-colors duration-(--duration-hover) hover:border-ink hover:bg-surface-2"
+          >
+            Draw new random paths
+          </button>
         </div>
-
-        <p className="needs-js mt-8 min-h-[7em] max-w-3xl text-sm text-ink-muted sm:min-h-[3em]">
-          {result
-            ? `${result.tailCount.toLocaleString("en-US")} of the ${result.settings.paths.toLocaleString("en-US")} simulated outcomes lost ${dollars(result.valueAtRisk)} or more. Expected shortfall is their average loss. Fewer paths make the interval wider, because the estimate is less certain.`
-            : null}
-        </p>
-
-        <p role="status" className="sr-only">
-          {announcement}
-        </p>
-
-        <details className="mt-8 border-t border-line pt-6 text-sm text-ink-muted">
-          <summary className="w-fit cursor-pointer py-1 font-medium text-ink pointer-coarse:py-3">
-            What is simplified here
-          </summary>
-          <ul className="mt-4 flex max-w-3xl list-disc flex-col gap-2 pl-5">
-            <li>
-              The three stocks are made up. They share one volatility and one correlation, start at equal
-              weights rebalanced daily, and have a log growth rate of zero. No market data is used.
-            </li>
-            <li>
-              This is a TypeScript rewrite of one part of the Python engine: the Gaussian backend with
-              Cholesky-correlated daily steps. The bootstrap, Atlas and volatility-stabilized backends are
-              only in the Python version.
-            </li>
-            <li>
-              VaR, expected shortfall and the interval use the engine&apos;s definitions. VaR is one of the
-              sorted losses, and the interval is two others chosen from binomial quantiles.
-            </li>
-            <li>
-              The interval covers simulation error only. It says nothing about whether normal returns are
-              the right model, and real markets have more extreme days than this one.
-            </li>
-            <li>Educational, not investment advice.</li>
-          </ul>
-        </details>
       </div>
-    </section>
+
+      <p className="needs-js mt-8 min-h-[7em] max-w-measure text-sm text-ink-muted sm:min-h-[4.5em]">
+        {result
+          ? `${result.tailCount.toLocaleString("en-US")} of the ${result.settings.paths.toLocaleString("en-US")} simulated outcomes lost ${dollars(result.valueAtRisk)} or more. Expected shortfall is their average loss. Fewer paths make the interval wider, because the estimate is less certain.`
+          : null}
+      </p>
+
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+
+      <details className="mt-4 text-sm text-ink-muted">
+        <summary className="w-fit cursor-pointer py-1 font-medium text-ink pointer-coarse:py-3">
+          What is simplified here
+        </summary>
+        <ul className="mt-2 flex max-w-measure list-disc flex-col gap-2 pl-5">
+          <li>
+            The three stocks are made up. They share one volatility and one correlation, start at equal
+            weights rebalanced daily, and have a log growth rate of zero. No market data is used.
+          </li>
+          <li>
+            This is a TypeScript rewrite of one part of the Python engine: the Gaussian backend with
+            Cholesky-correlated daily steps. The bootstrap, Atlas and volatility-stabilized backends are
+            only in the Python version.
+          </li>
+          <li>
+            VaR, expected shortfall and the interval use the engine&apos;s definitions. VaR is one of the
+            sorted losses, and the interval is two others chosen from binomial quantiles.
+          </li>
+          <li>
+            The interval covers simulation error only. It says nothing about whether normal returns are
+            the right model, and real markets have more extreme days than this one.
+          </li>
+          <li>Educational, not investment advice.</li>
+        </ul>
+      </details>
+    </Section>
   );
 }
 
@@ -239,7 +233,7 @@ function Stat({ term, value, wide }: { term: string; value: React.ReactNode; wid
   return (
     <div className={wide ? "col-span-2 sm:col-span-1" : undefined}>
       <dt className="text-sm text-ink-muted">{term}</dt>
-      <dd className="mt-1 text-2xl font-medium text-ink tabular-nums xl:text-[1.75rem]">
+      <dd className="mt-1 text-h2 font-medium text-ink tabular-nums">
         {value ?? <span aria-label="Calculating">…</span>}
       </dd>
     </div>
@@ -279,7 +273,8 @@ function Slider({
         value={value}
         aria-valuetext={text}
         onChange={(event) => onChange(event.target.valueAsNumber)}
-        className="block h-11 w-full cursor-pointer accent-accent outline-offset-0"
+        className="slider"
+        style={{ "--at": (value - range.min) / (range.max - range.min) } as React.CSSProperties}
         {...range}
       />
     </div>
@@ -307,14 +302,14 @@ function Choice({
         {options.map((option) => (
           <label
             key={option}
-            className="relative inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-line-strong px-4 text-sm text-ink tabular-nums has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-3"
+            className="relative inline-flex min-h-11 cursor-pointer items-center rounded-card border border-line-strong px-3.5 text-sm text-ink tabular-nums has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-3"
           >
             <input
               type="radio"
               name={name}
               checked={option === value}
               onChange={() => onChange(option)}
-              className="absolute inset-0 size-full cursor-pointer appearance-none rounded-pill outline-none"
+              className="absolute inset-0 size-full cursor-pointer appearance-none rounded-card outline-none"
             />
             {format(option)}
           </label>
@@ -360,8 +355,11 @@ function Chart({ result }: { result: Result | null }) {
                 x={x(result.interval[0])}
                 width={x(result.interval[1]) - x(result.interval[0])}
                 height="100"
-                fill="var(--color-ink)"
-                opacity="0.5"
+                fill="var(--color-accent)"
+                fillOpacity="0.16"
+                stroke="var(--color-accent)"
+                strokeOpacity="0.55"
+                vectorEffect="non-scaling-stroke"
               />
             ) : null}
             {result.counts.map((count, i) => {
@@ -408,10 +406,10 @@ function Chart({ result }: { result: Result | null }) {
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-ink-muted">
         <li className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-accent" /> Losses at or beyond VaR
+          <span className="size-3 bg-accent" /> Losses at or beyond VaR
         </li>
         <li className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-ink/50" /> 95% interval on VaR
+          <span className="size-3 border border-accent/55 bg-accent/16" /> 95% interval on VaR
         </li>
       </ul>
     </div>

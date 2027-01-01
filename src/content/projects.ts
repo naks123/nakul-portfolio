@@ -1,3 +1,5 @@
+import type { CarId } from "./cars";
+
 export type ProjectImage = {
   /** Path under /public. */
   src: string;
@@ -12,8 +14,10 @@ export type ProjectDemoPhone = {
   note: string;
   /** Label for the link that opens the app itself (`ProjectDemo.src`). */
   openLabel: string;
-  /** Advice next to that link. */
+  /** Advice next to that link, for a phone or tablet held upright. */
   openNote: string;
+  /** The same for any other small screen, such as a sideways phone or a laptop zoomed to 200%. */
+  openNoteWide: string;
   /** Introduces `steps`. */
   stepsTitle: string;
   /** What happens in the app, in order. */
@@ -25,7 +29,9 @@ export type ProjectDemo = {
   src: string;
   /** Shown before the app loads. */
   prompt: string;
-  /** Short how-to lines under the embed, in order. */
+  /** A picture of the app, shown where it will load and on phones. 16:10. */
+  still?: ProjectImage;
+  /** Short how-to lines above the embed, in order. */
   tips?: string[];
   /** Shown on phones in place of the embed, its prompt, and its tips. */
   phone?: ProjectDemoPhone;
@@ -67,13 +73,18 @@ export type Project = {
   /** The /projects/[slug] route segment. */
   slug: string;
   name: string;
-  /** Shown on the project card and page, and used as the search description. */
+  /** Shown in the project lists and on its page, and used as the search description. */
   summary: string;
+  /** What came of it, in one line, with the figures to emphasize. Shown in the project lists. */
+  result: { text: string; figures: string[] };
+  /** Drives under its row in the lists and is parked at the top of its page. */
+  car: CarId;
   card: ProjectCardText;
-  /** Short line above the title on the detail page, e.g. who it was built with or for. */
+  /** Short line under the title, e.g. who it was built with or for. */
   context?: string;
   /** When the work happened, e.g. "Jan 2026 – Present". Left out where no record settles it. */
   dates?: string;
+  /** Most important first: the project rows show the first two. */
   tech: string[];
   /** The body of the detail page, for projects without a `caseStudy`. */
   bullets?: string[];
@@ -317,6 +328,11 @@ export const projects: Project[] = [
     name: "Lit Labs",
     summary:
       "Early-literacy web app for children ages 4 to 7, built with Purdue EPICS for the Boys & Girls Club of the Northern Indiana Corridor.",
+    result: {
+      text: "Follows all 128 lessons of the UFLI Foundations phonics sequence and is live on the web.",
+      figures: ["128"],
+    },
+    car: "coupe",
     card: {
       line: "Early-literacy web app for the Boys & Girls Club of the Northern Indiana Corridor.",
       facts: [
@@ -333,6 +349,12 @@ export const projects: Project[] = [
     demo: "https://litlabs-purdue.vercel.app",
     liveDemo: {
       src: "https://litlabs-purdue.vercel.app",
+      still: {
+        src: "/projects/lit-labs/lesson-path.webp",
+        alt: "The Lit Labs lesson path: Pip, a zookeeper in a yellow hat, waves beside a dirt path through paper-cut hills. A bear sits on the first stop, under a red button with a paw that starts the lesson.",
+        width: 1920,
+        height: 1200,
+      },
       prompt:
         "This is the real app, not a recording. Turn your sound on, because Pip says the directions out loud. Progress stays in this browser.",
       tips: [
@@ -343,7 +365,8 @@ export const projects: Project[] = [
       phone: {
         note: "Lit Labs is made for Chromebooks and tablets, so it plays best on a larger screen.",
         openLabel: "Open the app",
-        openNote: "Turn your phone sideways first. The app only runs in landscape, and some screens may not fit.",
+        openNote: "Turn your device sideways first. The app only runs in landscape, and some screens may not fit.",
+        openNoteWide: "The app needs a larger window, so some screens may not fit in this one.",
         stepsTitle: "The first lesson asks a child to:",
         steps: [
           "Meet the letter a and its sound, as in apple.",
@@ -360,6 +383,11 @@ export const projects: Project[] = [
     name: "Stochastic Portfolio Theory Risk Engine",
     summary:
       "A Python engine that simulates how much a portfolio could lose, shows how uncertain its value-at-risk estimate is, and tests its math against published formulas.",
+    result: {
+      text: "Four market models, 10,000 simulated paths by default, and an error range on value at risk.",
+      figures: ["10,000"],
+    },
+    car: "rally",
     card: {
       line: "Monte Carlo VaR and expected shortfall in Python.",
       facts: [
@@ -378,6 +406,11 @@ export const projects: Project[] = [
     name: "Gem Hunters Game",
     summary:
       "Web-based multidimensional reinforcement learning task. 216 trials per participant, completed by 100 participants recruited through Prolific.",
+    result: {
+      text: "The study recorded 20,000+ trials, with reaction times logged.",
+      figures: ["20,000+"],
+    },
+    car: "formula",
     card: {
       line: "Web-based reinforcement learning task.",
       facts: [

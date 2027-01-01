@@ -43,11 +43,9 @@ const nextConfig: NextConfig = {
     if (process.env.NODE_ENV !== "production") return [];
 
     return [
-      { source: "/(.*)", headers: securityHeaders },
-      // Not on the resume: some browsers apply a page policy to their PDF viewer.
       {
-        source: "/((?!.*\\.pdf$).*)",
-        headers: [{ key: "Content-Security-Policy", value: csp }],
+        source: "/(.*)",
+        headers: [...securityHeaders, { key: "Content-Security-Policy", value: csp }],
       },
     ];
   },

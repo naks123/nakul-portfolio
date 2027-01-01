@@ -1,5 +1,5 @@
 /*
- * Renders text with its numbers emphasized (brighter and heavier than the
+ * Renders text with its numbers, or only the given ones, emphasized (darker and a little heavier than the
  * surrounding muted text), so results stand out when someone skims. Matches
  * figures like 5, 1,000, 0.978, 63%, 10,000+, 95%/99%, 80/20, 3.5x, and $1.2M,
  * but not digits that are part of a name (Nes2Net, A100, Celeb-DF v1, UTF8) or
@@ -13,14 +13,19 @@ const FIGURE =
   /((?<![\p{L}\d.$,]|[\p{L}\d]-)\$?\d+(?:,\d{3})*(?:\.\d+)?(?:%|\+|x|ms|[kKMB])?(?:\/\d+(?:,\d{3})*(?:\.\d+)?%?)?(?![\p{L}\d]|[.,-]\d))/u;
 const YEAR = /^(?:19|20)\d\d$/;
 
-export default function Figures({ text }: { text: string }) {
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** `figures` lists the only ones to emphasize, for places where every number would be too many. */
+export default function Figures({ text, figures }: { text: string; figures?: string[] }) {
+  // An empty list matches nothing: [^\s\S] leaves the text whole.
+  const pattern = figures ? new RegExp(`(${figures.map(escape).join("|") || "[^\\s\\S]"})`) : FIGURE;
   return (
     <>
-      {text.split(FIGURE).map((part, i) =>
+      {text.split(pattern).map((part, i) =>
         // split() with one capture group puts the matches at odd indexes.
         // Bare years (CVPR 2023, since 2019) are dates, not results.
-        i % 2 === 1 && !YEAR.test(part) ? (
-          <strong key={i} className="font-semibold text-ink">
+        i % 2 === 1 && (figures || !YEAR.test(part)) ? (
+          <strong key={i} className="font-medium text-ink">
             {part}
           </strong>
         ) : (
