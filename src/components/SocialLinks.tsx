@@ -21,7 +21,7 @@ export default function SocialLinks({
   linkClassName?: string;
 }) {
   return (
-    <ul className={`flex flex-wrap items-center gap-x-5 ${className}`}>
+    <ul className={`flex flex-wrap items-center gap-x-5 max-[23rem]:gap-x-4 ${className}`}>
       {links.map(({ label, href }) => {
         const link = (
           <a

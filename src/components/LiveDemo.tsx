@@ -3,8 +3,9 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { columns } from "@/components/Section";
-import { buttonClass, linkClass } from "@/components/TextLink";
+import { columns } from "@/components/Band";
+import Container from "@/components/Container";
+import { buttonClass } from "@/components/TextLink";
 import type { ProjectDemo } from "@/content/projects";
 
 /* The loader's code is only fetched once the visitor asks for the app. If it
@@ -20,7 +21,7 @@ const ThinkingOrb = dynamic(
 
 /* The app takes the full width, and needs about 28rem of height to show a full screen. */
 const frameClass =
-  "relative mt-6 hidden aspect-16/10 min-h-112 w-full overflow-hidden rounded-card border border-line bg-surface";
+  "relative mt-10 hidden aspect-16/10 min-h-112 w-full overflow-hidden rounded-card bg-surface-2";
 
 function LoadButton({ onClick, className }: { onClick: () => void; className: string }) {
   return (
@@ -42,7 +43,7 @@ function LoadButton({ onClick, className }: { onClick: () => void; className: st
 export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: string }) {
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
-  const [late, setLate] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
 
   // The button that loads the app unmounts itself, so hand keyboard focus to
@@ -53,25 +54,18 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
     // Focusing alone would scroll the frame up under the sticky header.
     // scrollIntoView keeps clear of it (scroll-padding-top in globals.css).
     el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: "nearest" });
-  }, [loaded]);
-
-  // Offer the live site after 8s. Not tied to onLoad: a blocked or failed frame
-  // fires it too, and a cross-origin page can't be checked.
-  useEffect(() => {
-    if (!loaded) return;
-    const timer = setTimeout(() => setLate(true), 8_000);
-    return () => clearTimeout(timer);
+    box.current?.scrollIntoView({ block: "start" });
   }, [loaded]);
 
   return (
     <section
       aria-labelledby="live-demo"
       // Without JavaScript the embed can't load, so only the phone preview shows.
-      className={`live-demo border-t border-line py-(--space-section) ${demo.phone ? "needs-js-embed" : "needs-js hidden embed:block"}`}
+      className={`live-demo bg-surface py-14 sm:py-20 ${demo.phone ? "needs-js-embed" : "needs-js hidden embed:block"}`}
     >
+      <Container>
       <div className={columns}>
-        <h2 id="live-demo" className="text-h2 font-medium">
+        <h2 id="live-demo" className="text-display font-extrabold">
           {demo.phone ? (
             <>
               <span className="embed:hidden">Preview</span>
@@ -82,16 +76,16 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
           )}
         </h2>
 
-        <div className="min-w-0">
+        <div className="min-w-0 lg:pt-2">
           {demo.phone ? (
             <div className="max-w-measure embed:hidden">
-              <p className="text-lead text-ink">{demo.phone.note}</p>
+              <p className="text-lead">{demo.phone.note}</p>
               {demo.still ? (
                 <Image
                   {...demo.still}
                   alt={demo.still.alt}
                   sizes="(min-width: 42rem) 38rem, 100vw"
-                  className="mt-4 h-auto w-full rounded-card border border-line"
+                  className="mt-4 h-auto w-full"
                 />
               ) : null}
               <a
@@ -106,8 +100,8 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
                 <span className="hidden pointer-coarse:portrait:inline">{demo.phone.openNote}</span>
                 <span className="pointer-coarse:portrait:hidden">{demo.phone.openNoteWide}</span>
               </p>
-              <h3 className="mt-6 font-medium">{demo.phone.stepsTitle}</h3>
-              <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-ink-muted marker:text-ink">
+              <h3 className="mt-8 text-h3 font-extrabold">{demo.phone.stepsTitle}</h3>
+              <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-ink-muted marker:font-bold marker:text-ink">
                 {demo.phone.steps.map((step) => (
                   <li key={step} className="pl-1">
                     {step}
@@ -117,10 +111,10 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
             </div>
           ) : null}
 
-          <div className="hidden max-w-measure embed:block">
+          <div className="hidden max-w-[44rem] embed:block">
             <p className="text-lead text-ink">{demo.prompt}</p>
             {demo.tips?.length ? (
-              <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-ink-muted marker:text-ink">
+              <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-ink-muted marker:font-bold marker:text-ink">
                 {demo.tips.map((tip) => (
                   <li key={tip} className="pl-1">
                     {tip}
@@ -145,51 +139,53 @@ export default function LiveDemo({ demo, name }: { demo: ProjectDemo; name: stri
           {/* In the open sky of the picture. Same colors in both themes, because the picture is always light. */}
           <LoadButton
             onClick={() => setLoaded(true)}
-            className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#16161a]! text-[#fcfcfa]! hover:bg-[#c2310f]!"
+            className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0c1a3e]! text-white! hover:bg-[#1a4bb0]!"
           />
         </div>
       ) : null}
 
       {loaded ? (
-        <div className={`${frameClass} embed:block`}>
-          {ready ? null : (
-            <div
-              role="status"
-              className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-8 text-center text-ink-muted select-none"
-            >
-              <span aria-hidden="true">
-                {/* Holds still under reduced motion. The app's theme is read here
-                    because the library can't tell that no attribute means light. */}
-                <ThinkingOrb
-                  state="working"
-                  size={64}
-                  theme={document.documentElement.dataset.theme === "dark" ? "dark" : "light"}
-                />
-              </span>
-              <p>Loading the app…</p>
-            </div>
-          )}
-          <iframe
-            ref={frame}
-            onLoad={() => setReady(true)}
-            src={demo.src}
-            title={`${name}: live app`}
-            className="relative size-full"
-            allow="autoplay; fullscreen"
-            // Scripts and storage for the app itself; no navigating the portfolio away.
-            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-downloads"
-          />
+        <div ref={box} className="mt-10 hidden embed:block">
+          {/* Always there and above the app, in case the app is blocked: a frame that
+              stays empty looks the same from here as one that works. */}
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold">
+            Nothing in the frame?
+            <a href={demo.src} target="_blank" rel="noopener noreferrer" className={buttonClass}>
+              Open the live site ↗
+            </a>
+          </p>
+          <div className={`${frameClass} mt-4! embed:block`}>
+            {ready ? null : (
+              <div
+                role="status"
+                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-8 text-center text-ink-muted select-none"
+              >
+                <span aria-hidden="true">
+                  {/* Holds still under reduced motion. The app's theme is read here
+                      because the library can't tell that no attribute means light. */}
+                  <ThinkingOrb
+                    state="working"
+                    size={64}
+                    theme={document.documentElement.dataset.theme === "dark" ? "dark" : "light"}
+                  />
+                </span>
+                <p>Loading the app…</p>
+              </div>
+            )}
+            <iframe
+              ref={frame}
+              onLoad={() => setReady(true)}
+              src={demo.src}
+              title={`${name}: live app`}
+              className="relative size-full"
+              allow="autoplay; fullscreen"
+              // Scripts and storage for the app itself; no navigating the portfolio away.
+              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-downloads"
+            />
+          </div>
         </div>
       ) : null}
-
-      {late ? (
-        <p className="mt-3 hidden text-label text-ink-muted embed:block">
-          Blank or stuck?{" "}
-          <a href={demo.src} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            Open the live site ↗
-          </a>
-        </p>
-      ) : null}
+      </Container>
     </section>
   );
 }

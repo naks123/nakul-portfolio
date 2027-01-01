@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container";
-import PageHeader from "@/components/PageHeader";
-import Section from "@/components/Section";
+import Layer from "@/components/scene/Layer";
+import Strip from "@/components/scene/Strip";
 import TextLink from "@/components/TextLink";
 import { now } from "@/content/now";
 import { pageMetadata } from "@/lib/metadata";
@@ -14,22 +14,33 @@ export const metadata: Metadata = pageMetadata({
 
 export default function NowPage() {
   return (
-    <Container>
-      <PageHeader title="Now" car="van">
-        <p className="mt-4 max-w-2xl text-lead text-ink-muted">{now.intro}</p>
-        <p className="mt-2 text-label text-ink-subtle">Updated {now.updated}</p>
-      </PageHeader>
+    <>
+      <Strip view="now" title="Now">
+        <p className="mt-2 max-w-[36rem] text-lead font-semibold">{now.intro}</p>
+        <p className="mt-1">Updated {now.updated}</p>
+      </Strip>
 
-      {now.items.map((item, i) => (
-        <Section key={item.label} headingId={`now-${i}`} heading={item.label}>
-          <p className="max-w-measure text-ink-muted">{item.text}</p>
-          {item.href ? (
-            <p className="mt-3">
-              <TextLink href={item.href}>{item.linkLabel ?? "More"}</TextLink>
-            </p>
-          ) : null}
-        </Section>
-      ))}
-    </Container>
+      <Container className="lane-page">
+        {/* A road down the page. The van keeps its place in the window, so it drives along as you read. */}
+        <div className="lane" aria-hidden="true">
+          <Layer name="van-top" />
+        </div>
+        <div className="flex flex-col gap-16 py-14 sm:gap-24 sm:py-24 print:gap-0">
+          {now.items.map((item, i) => (
+            <section key={item.label} aria-labelledby={`now-${i}`} className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <h2 id={`now-${i}`} className="text-display font-extrabold">
+                {item.label}
+              </h2>
+              <div className="lg:pt-2">
+                <p className="text-lead">{item.text}</p>
+                <p className="mt-3">
+                  <TextLink href={item.href}>{item.linkLabel}</TextLink>
+                </p>
+              </div>
+            </section>
+          ))}
+        </div>
+      </Container>
+    </>
   );
 }

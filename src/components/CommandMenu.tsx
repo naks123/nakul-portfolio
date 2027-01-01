@@ -80,7 +80,7 @@ const opensNewTab = (href: string) => !isInternal(href) && !href.startsWith("mai
    markup identical; the client value applies right after hydration. */
 const noSubscribe = () => () => {};
 const clientShortcut = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K");
-const serverShortcut = () => "Ctrl K";
+const serverShortcut = () => null;
 
 /**
  * ⌘K / Ctrl+K jump menu. A native <dialog> (focus trap, Escape, and focus
@@ -204,15 +204,18 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
           <path d="m20 20-3.5-3.5" />
         </svg>
         <span className="sr-only sm:not-sr-only">Search</span>
-        <kbd className="hidden rounded-md border border-line px-1.5 font-sans text-xs text-ink-subtle sm:inline pointer-coarse:hidden">
-          {shortcut}
+        {/* Its room is kept until the browser says which keys it has. */}
+        <kbd
+          className={`hidden w-[3.1rem] rounded-card border border-line text-center font-sans text-xs text-ink-subtle lg:inline-block pointer-coarse:hidden ${shortcut ? "" : "invisible"}`}
+        >
+          {shortcut ?? "Ctrl K"}
         </kbd>
       </button>
 
       <dialog
         ref={dialogRef}
         aria-label="Jump to a page, project, role, or link"
-        className="command-menu m-auto mt-3 w-[min(36rem,calc(100vw-2rem))] rounded-card border border-line-strong bg-bg p-0 text-ink shadow-(--shadow-pop) sm:mt-[12vh]"
+        className="command-menu on-page m-auto mt-3 w-[min(36rem,calc(100vw-2rem))] rounded-card border border-line-strong bg-bg p-0 text-ink shadow-(--shadow-pop) sm:mt-[12vh]"
         // Fires however the menu closes (Esc, backdrop, a choice), so a
         // reopened menu always starts empty.
         onClose={() => {
@@ -258,7 +261,7 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
           <button
             type="button"
             onClick={close}
-            className="-mr-2 min-h-11 shrink-0 rounded-md px-2 text-sm text-ink-muted transition-colors duration-(--duration-hover) hover:text-ink"
+            className="-mr-2 min-h-11 shrink-0 rounded-card px-2 text-sm text-ink-muted transition-colors duration-(--duration-hover) hover:text-ink"
           >
             Close
           </button>
@@ -272,8 +275,8 @@ export default function CommandMenu({ items }: { items: CommandItem[] }) {
           tabIndex={-1}
           hidden={results.length === 0}
           aria-label="Results"
-          // On a phone this cuts the sixth row in half, to show that the list scrolls.
-          className="max-h-[min(17.5rem,42dvh)] overflow-y-auto overscroll-contain p-2 sm:max-h-[min(24rem,60vh)]"
+          // On a phone this cuts a row in half, to show that the list scrolls: the fifth, or the sixth where there is room.
+          className="max-h-[min(15rem,42dvh)] max-sm:[@media(min-height:44rem)]:max-h-[min(18.25rem,42dvh)] overflow-y-auto overscroll-contain p-2 sm:max-h-[min(24rem,60vh)]"
         >
           {results.map((item, i) => {
             const selected = i === Math.min(active, results.length - 1);

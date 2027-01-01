@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ParkedCar } from "@/components/cars/PixelCar";
-import CaseStudy from "@/components/CaseStudy";
+import Band, { FactBand } from "@/components/Band";
+import CaseStudy, { sectionId } from "@/components/CaseStudy";
 import Container from "@/components/Container";
-import Section from "@/components/Section";
 import Figures from "@/components/Figures";
 import JsonLd from "@/components/JsonLd";
 import LiveDemo from "@/components/LiveDemo";
+import { ProjectPicture } from "@/components/Pictures";
 import RiskDemoLoader from "@/components/RiskDemoLoader";
+import Strip from "@/components/scene/Strip";
+import { projectView } from "@/components/scene/views";
 import TextLink, { linkClass } from "@/components/TextLink";
+import Words from "@/components/Words";
 import { getProject, projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { projectJsonLd } from "@/lib/structured-data";
@@ -43,82 +45,81 @@ export default async function ProjectPage({ params }: Params) {
 
   if (!project) notFound();
 
-  const [lead, ...rest] = project.images ?? [];
+  const { liveDemo, riskDemo, caseStudy, bullets, card } = project;
+  const sections = [
+    ...(liveDemo ? [{ id: "live-demo", label: "Try it", className: liveDemo.phone ? "needs-js-embed" : "needs-js" }] : []),
+    ...(riskDemo ? [{ id: "risk-demo", label: "Try it", className: undefined }] : []),
+    ...(caseStudy?.sections ?? []).map(({ heading }) => ({ id: sectionId(heading), label: heading, className: undefined })),
+  ];
   // No-break spaces keep the dates on one line.
-  const eyebrow = [project.context, project.dates?.replaceAll(" ", "\u00a0")].filter(Boolean).join(" · ");
+  const dates = project.dates?.replaceAll(" ", "\u00a0");
 
   return (
-    <Container>
+    <article>
       <JsonLd data={projectJsonLd(project)} />
-      <article>
-        <header
-          // A screenshot has no hairline of its own for the car to stand on.
-          className={`relative pt-10 pb-14 sm:pt-12 ${lead && !project.liveDemo && !project.riskDemo ? "mb-(--space-section) border-b border-line" : ""}`}
-        >
-          <Link href="/projects" className={`${linkClass} text-label`}>
-            ← Projects
-          </Link>
-          <h1 className="mt-8 max-w-3xl text-title font-medium">{project.name}</h1>
-          {eyebrow ? <p className="mt-3 text-label text-ink-subtle">{eyebrow}</p> : null}
-          <p className="mt-4 max-w-measure text-lead text-ink-muted">{project.summary}</p>
-          <p className="mt-3 text-label text-ink-subtle">{project.tech.join(", ")}</p>
+      <Strip
+        view={projectView(project.slug)}
+        title={project.name}
+        above={
+          <p className="mb-2">
+            <Link href="/projects" className={`${linkClass} text-label font-semibold`}>
+              ← Projects
+            </Link>
+          </p>
+        }
+      >
+        {project.context ? <p className="mt-2 text-lead font-semibold">
+            <Words>{project.context.replace(" · ", ", ")}</Words>
+          </p> : null}
+        {dates ? <p className="font-semibold">{dates}</p> : null}
+      </Strip>
+
+      <Container className="grid gap-x-16 gap-y-6 py-12 sm:py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <p className="text-[1.375rem] leading-[1.4] font-semibold text-pretty sm:text-[1.75rem]">
+          <Words>{project.summary}</Words>
+        </p>
+        <div className="lg:pt-1.5">
+          <p className="text-ink-muted">{project.tech.join(", ")}</p>
           {project.demo || project.repo ? (
-            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
               {project.demo ? <TextLink href={project.demo}>Live app ↗</TextLink> : null}
               {project.repo ? <TextLink href={project.repo}>Source on GitHub ↗</TextLink> : null}
             </p>
           ) : null}
-          <ParkedCar id={project.car} />
-        </header>
-
-        {project.liveDemo ? <LiveDemo demo={project.liveDemo} name={project.name} /> : null}
-        {project.riskDemo ? <RiskDemoLoader /> : null}
-
-        {lead ? (
-          <figure className="mb-(--space-section) overflow-hidden rounded-card border border-line">
-            <Image
-              src={lead.src}
-              alt={lead.alt}
-              width={lead.width}
-              height={lead.height}
-              sizes="(min-width: 64rem) 60rem, 100vw"
-              loading="eager"
-              className="h-auto w-full"
-            />
-          </figure>
-        ) : null}
-
-        {project.caseStudy ? (
-          <CaseStudy study={project.caseStudy} />
-        ) : project.bullets?.length ? (
-          <Section headingId="details" heading="Details">
-            <ul className="flex max-w-measure flex-col gap-4 text-ink-muted">
-              {project.bullets.map((bullet) => (
-                <li key={bullet}>
-                  <Figures text={bullet} />
+        </div>
+        {sections.length > 2 ? (
+          <nav aria-label="On this page" className="print:hidden lg:col-span-2">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
+              {sections.map(({ id, label, className }) => (
+                <li key={id} className={className}>
+                  <a href={`#${id}`} className={`${linkClass} font-semibold`}>
+                    {label}
+                  </a>
                 </li>
               ))}
             </ul>
-          </Section>
+          </nav>
         ) : null}
+      </Container>
 
-        {rest.length ? (
-          <div className="grid gap-6 pb-(--space-section) md:grid-cols-2">
-            {rest.map((image) => (
-              <figure key={image.src} className="overflow-hidden rounded-card border border-line">
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(min-width: 48rem) 30rem, 100vw"
-                  className="h-auto w-full"
-                />
-              </figure>
+      {liveDemo ? <LiveDemo demo={liveDemo} name={project.name} /> : null}
+      {riskDemo ? <RiskDemoLoader /> : null}
+      {/* The live app is its own picture. */}
+      {liveDemo ? null : <ProjectPicture project={project} wide />}
+      <FactBand facts={card.facts} />
+
+      {caseStudy ? <CaseStudy study={caseStudy} /> : null}
+      {bullets?.length ? (
+        <Band headingId="details" heading="Details">
+          <ul className="flex max-w-[44rem] flex-col gap-5 text-lead">
+            {bullets.map(({ text, figure }) => (
+              <li key={text}>
+                <Figures text={text} figures={figure ? [figure] : []} />
+              </li>
             ))}
-          </div>
-        ) : null}
-      </article>
-    </Container>
+          </ul>
+        </Band>
+      ) : null}
+    </article>
   );
 }

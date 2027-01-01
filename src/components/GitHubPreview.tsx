@@ -13,7 +13,7 @@ export default async function GitHubPreview() {
   if (!contributions) return null;
 
   return (
-    <div className="w-max rounded-card border border-line-strong bg-bg p-5 text-left shadow-(--shadow-pop)">
+    <div className="on-page w-max rounded-card border border-line-strong bg-bg p-5 text-left shadow-(--shadow-pop)">
       <div className="mb-3 flex items-baseline justify-between gap-6 text-xs">
         <span className="font-medium text-ink">@{profile.githubUser}</span>
         <a

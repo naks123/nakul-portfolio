@@ -6,54 +6,69 @@
 @custom-variant embed (@media (min-width: 40rem) and (min-height: 31rem));
 
 /* ─────────────────────────── Design tokens ───────────────────────────
-   A clean page: paper, ink, hairlines, and one racing-red accent. README.md
-   lists where colors are repeated outside this file. */
+   Cobalt sky, corn yellow and grass green, taken from the pixel landscape
+   (scripts/make-scene.mjs). README.md lists where colors are repeated. */
 
 @theme {
-  /* Light is the default. Every text color passes AA on bg, surface and surface-2. */
-  --color-bg: #fcfcfa;
-  --color-surface: #f5f5f1;
-  --color-surface-2: #ecece6;
-  --color-ink: #16161a;
-  --color-ink-muted: #55555c;
-  --color-ink-subtle: #66666e;
-  --color-line: rgba(22, 22, 26, 0.12);
-  --color-line-strong: rgba(22, 22, 26, 0.32);
+  /* Day is the default. Every text color passes AA on bg, surface and surface-2. */
+  --color-bg: var(--page-bg);
+  --color-surface: #e2ecfa;
+  --color-surface-2: #d3e2f6;
+  --color-ink: var(--page-ink);
+  --color-ink-muted: var(--page-ink-muted);
+  --color-ink-subtle: var(--page-ink-subtle);
+  --color-line: var(--page-line);
+  --color-line-strong: var(--page-line-strong);
   /* Links on hover, focus rings, the current page, selection, chart highlights. */
-  --color-accent: #c2310f;
+  --color-accent: var(--page-accent);
 
   /* Contribution heatmap in the GitHub hover card: empty, then up to the accent. */
-  --color-gh-0: rgba(22, 22, 26, 0.07);
-  --color-gh-1: #f1c3b6;
-  --color-gh-2: #e38b74;
-  --color-gh-3: #d35a3c;
-  --color-gh-4: #a3270a;
+  --color-gh-0: rgba(12, 26, 62, 0.09);
+  --color-gh-1: #b9d0f4;
+  --color-gh-2: #7fa9ea;
+  --color-gh-3: #3f77d6;
+  --color-gh-4: #1a4bb0;
 
-  /* Type scale. */
-  --text-title: clamp(2.5rem, 2.1rem + 1.7vw, 3.25rem);
-  --text-title--line-height: 1.1;
+  /* Type scale. The vw caps keep the longest words whole when the text is twice as large on a phone. */
+  --text-hero: clamp(3rem, 16.2vw, 4.5rem);
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.035em;
+  --text-title: min(clamp(2.5rem, 2rem + 2.2vw, 3.75rem), 14vw, (100vw - 2 * var(--space-gutter)) / 5.3);
+  --text-title--line-height: 1.05;
   --text-title--letter-spacing: -0.025em;
-  --text-h2: 1.5rem;
-  --text-h2--line-height: 1.25;
+  --text-display: min(clamp(2.25rem, 1.8rem + 1.9vw, 3.25rem), 12vw, (100vw - 2 * var(--space-gutter)) / 7);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.025em;
+  --text-h2: min(1.625rem, (100vw - 2 * var(--space-gutter)) / 7);
+  --text-h2--line-height: 1.2;
   --text-h2--letter-spacing: -0.015em;
-  --text-h3: 1.125rem;
-  --text-h3--line-height: 1.4;
+  --text-h3: 1.1875rem;
+  --text-h3--line-height: 1.35;
   --text-h3--letter-spacing: -0.005em;
-  --text-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --text-lead--line-height: 1.55;
-  --text-body: 1rem;
-  --text-body--line-height: 1.65;
-  --text-label: 0.875rem;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-label: 0.9375rem;
   --text-label--line-height: 1.5;
 
-  /* Layout and shape. */
-  --container-page: 64rem;
+  /* Layout and shape. Square corners, like the pixels. */
+  --container-page: 72rem;
   --container-measure: 38rem; /* longest comfortable line of body text: max-w-measure */
-  --radius-card: 0.5rem;
-  --radius-pill: 999px;
+  --radius-card: 0;
 
   /* Motion easing. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 48rem) and (min-height: 44rem) {
+  :root {
+    --text-hero: 6rem;
+  }
+}
+@media (min-width: 105rem) and (min-height: 56rem) {
+  :root {
+    --text-hero: 7.5rem;
+  }
 }
 
 /* The font itself is chosen in src/app/layout.tsx (one import); it exposes
@@ -64,11 +79,27 @@
 }
 
 :root {
-  --space-section: 2.5rem; /* above and below each hairline section */
+  --lane: 2px; /* one pixel of the road on the Now page */
+  --page-bg: #f1f6fd;
+  --page-ink: #0c1a3e;
+  --page-ink-muted: #3b4b74;
+  --page-ink-subtle: #52618a;
+  --page-line: rgba(12, 26, 62, 0.16);
+  --page-line-strong: rgba(12, 26, 62, 0.38);
+  --page-accent: #1a4bb0;
+  --bars: #5d83c9; /* histogram, and the losses in its tail */
+  --tail: #d8331f;
+
+  /* The world around the page: the top of the sky (also the header) and the grass (also the footer). */
+  --sky: #1a4bb0;
+  --grass: #17533a;
+  --on-grass: #cfe6d0;
+
+  --header: 5.75rem; /* height of the site header, for what has to fit under it */
   --space-gutter: clamp(1.25rem, 4vw, 2rem); /* page side padding */
   --duration-hover: 200ms;
-  --shadow-pop: 0 16px 40px -16px rgba(22, 22, 26, 0.3); /* floating cards */
-  --backdrop: rgba(22, 22, 26, 0.28); /* behind the jump menu */
+  --shadow-pop: 0 16px 40px -16px rgba(12, 26, 62, 0.4); /* floating cards */
+  --backdrop: rgba(12, 26, 62, 0.45); /* behind the jump menu */
 
   /* transitions.dev "learn more hover" */
   --learn-shift: 2px;
@@ -77,27 +108,74 @@
   --learn-out: 350ms;
   --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+@media (pointer: coarse) {
+  :root {
+    --header: 6.25rem;
+  }
+}
+@media (min-width: 48rem) {
+  :root {
+    --lane: 3px;
+    --header: 3.75rem;
+  }
+}
 
-/* Dark theme. Set by the theme script in layout.tsx (data-theme="dark").
+/* Night. Set by the theme script in layout.tsx (data-theme="dark").
    Unlayered like :root, so it wins over the @theme defaults. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0d0d0f;
-  --color-surface: #161619;
-  --color-surface-2: #202024;
-  --color-ink: #f4f4f1;
-  --color-ink-muted: #b4b4b8;
-  --color-ink-subtle: #8e8e95;
-  --color-line: rgba(255, 255, 255, 0.12);
-  --color-line-strong: rgba(255, 255, 255, 0.3);
-  --color-accent: #ff7350;
-  --color-gh-0: rgba(255, 255, 255, 0.08);
-  --color-gh-1: #4a2117;
-  --color-gh-2: #7d3521;
-  --color-gh-3: #bd5135;
-  --color-gh-4: #ff7350;
+  /* Lighter than the sky, so that the header and the page stay apart. */
+  --page-bg: #17224f;
+  --page-ink: #f1f5ff;
+  --page-ink-muted: #c0cbec;
+  --page-ink-subtle: #a3b1da;
+  --page-line: rgba(183, 203, 255, 0.2);
+  --page-line-strong: rgba(183, 203, 255, 0.45);
+  --page-accent: #ffc62e;
+  --bars: #6284c4;
+  --tail: #ff6f57;
+  --color-surface: #202d63;
+  --color-surface-2: #2e3e7c;
+  --color-gh-0: rgba(183, 203, 255, 0.1);
+  --color-gh-1: #4f4630;
+  --color-gh-2: #87702f;
+  --color-gh-3: #c39a2e;
+  --color-gh-4: #ffc62e;
+  --sky: #0b1338;
+  --grass: #0b302f;
+  --on-grass: #c2d9d6;
   --shadow-pop: 0 16px 40px -16px rgba(0, 0, 0, 0.9);
-  --backdrop: rgba(0, 0, 0, 0.7);
+  --backdrop: rgba(3, 6, 22, 0.72);
+}
+
+/* Text on the sky or the grass is light in both themes. What opens over it, such
+   as the jump menu, goes back to the colors of the page. */
+@media screen {
+  .on-sky {
+    --color-bg: var(--sky);
+    --color-ink: #ffffff;
+    --color-ink-muted: #e3ecfd;
+    --color-ink-subtle: #e3ecfd;
+    --color-line: rgba(255, 255, 255, 0.42);
+    --color-line-strong: rgba(255, 255, 255, 0.72);
+    --color-accent: #ffffff;
+    color: #ffffff;
+    background-color: var(--color-bg); /* also under the pictures, in case they don't load */
+  }
+  .on-sky.on-grass {
+    --color-bg: var(--grass);
+    --color-ink-muted: var(--on-grass);
+  }
+  .on-sky .on-page {
+    --color-bg: var(--page-bg);
+    --color-ink: var(--page-ink);
+    --color-ink-muted: var(--page-ink-muted);
+    --color-ink-subtle: var(--page-ink-subtle);
+    --color-line: var(--page-line);
+    --color-line-strong: var(--page-line-strong);
+    --color-accent: var(--page-accent);
+    color: var(--page-ink);
+  }
 }
 
 /* ────────────────────────────── Base ────────────────────────────── */
@@ -109,8 +187,7 @@ html[data-theme="dark"] {
     /* Room for the sticky header, so focus and #anchors never land under it.
        The header has two rows below md and one row from md up. */
     scroll-padding-top: 8rem;
-    /* Keeps the page from shifting when the jump menu hides the scrollbar. */
-    scrollbar-gutter: stable;
+    overflow-y: scroll;
   }
   @media (min-width: 48rem) {
     html {
@@ -132,6 +209,8 @@ html[data-theme="dark"] {
   }
 
   body {
+    /* Only matters with very large text, where one long word can be wider than a phone. */
+    overflow-wrap: break-word;
     background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -199,31 +278,10 @@ html[data-theme="dark"] {
     }
   }
 
-  /* Lighter outlines and tires, which would sink into the dark page. Screen
-     only, because print goes back to white. */
+  /* Night colors. Screen only, because print goes back to white. */
   @media screen {
     html[data-theme="dark"] .pixel-car path {
       fill: var(--dark);
-    }
-  }
-
-  /* A still car at the right end of a page header, its wheels on the hairline
-     below. Sized so that one sprite pixel is a whole number of screen pixels. */
-  .parked-car {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: calc(var(--cols) * 1px);
-    pointer-events: none;
-  }
-  @media (min-width: 40rem) {
-    .parked-car {
-      width: calc(var(--cols) * 2px);
-    }
-  }
-  @media (min-width: 40rem) and (min-resolution: 2dppx) {
-    .parked-car {
-      width: calc(var(--cols) * 1.5px);
     }
   }
 
@@ -268,43 +326,400 @@ html[data-theme="dark"] {
       --thumb: 20px;
     }
   }
+}
 
-  /* Hovering or focusing a project row drives a small car along the hairline
-     under it. The track stops one car short of the row, so that moving it by
-     its own width parks the car flush right. Off on touch, where :hover
-     sticks after a tap, and under reduced motion. */
-  .row-car {
+/* ───────────────────── The landscape and the pictures ───────────────────── */
+
+@layer components {
+  /* The first screen, less a strip that shows that the work starts below. The
+     padding keeps the text above the bright part of the sky and the land. */
+  .drive-hero {
+    position: relative;
+    min-height: min(100svh - var(--header) - 7.5rem, 70rem);
+    padding-bottom: calc((var(--ground) + var(--glow)) * var(--px));
+  }
+  .hero-words {
+    position: relative;
+    width: fit-content;
+  }
+
+  /* Work: a picture that runs to the edge of the window, and its words beside it,
+     on the other side each time. --edge lines the words up with the page column. */
+  .features {
+    container-type: inline-size;
+  }
+  .feature {
+    --edge: max(var(--space-gutter), (100cqw - var(--container-page)) / 2 + var(--space-gutter));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+  .feature-words {
+    padding-inline: var(--edge);
+  }
+  .feature-picture {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+  }
+  @media (min-width: 64rem) {
+    .feature {
+      grid-template-columns: minmax(0, 1fr) calc(25rem + var(--edge));
+      align-items: center;
+      column-gap: 4rem;
+    }
+    .feature-words {
+      padding-inline: 0 var(--edge);
+    }
+    .feature:nth-child(even) {
+      grid-template-columns: calc(25rem + var(--edge)) minmax(0, 1fr);
+    }
+    .feature:nth-child(even) .feature-words {
+      order: -1;
+      padding-inline: var(--edge) 0;
+    }
+  }
+
+  /* Pixel pictures: one picture pixel is a whole number of screen pixels. */
+  .pixels {
+    max-width: none;
+    image-rendering: pixelated;
+  }
+
+  /* The strong color: corn by day, a lit blue at night. */
+  .panel {
+    --panel: #ffc62e;
+    --cell-empty: #edac1c;
+    --cell-span: #a8822a;
+    --cell-full: #16306a;
+    background: var(--panel);
+  }
+  @media screen {
+    html[data-theme="dark"] .panel {
+      --panel: #2c4496;
+      --cell-empty: #20357b;
+      --cell-span: #8d8258;
+      --cell-full: #ffc62e;
+    }
+  }
+  /* A chart of squares on it. */
+  .auc {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1rem, 2.2vw, 2.25rem);
+    padding: clamp(1.25rem, 4vw, 3rem);
+  }
+  /* One bar of the placement rules. */
+  .bar {
+    background: var(--page-accent);
+    print-color-adjust: exact;
+  }
+
+  /* Panels with words in them grow with the words; only pictures are cut to shape. */
+  .auc {
+    overflow: visible;
+  }
+
+  /* Hack the Future: three lanes that become one road. The signs stand on the posts in the picture. */
+  .merge {
+    --cell: 2px;
+    background: #2c7a4c;
+  }
+  .merge-art {
+    position: absolute;
+    top: calc(50% - 67 * var(--cell)); /* the middle of the signs and the lanes */
+    left: calc(50% - 140 * var(--cell));
+    width: calc(280 * var(--cell));
+    height: calc(150 * var(--cell));
+  }
+  .merge-art img {
+    width: 100%;
+    height: 100%;
+  }
+  .merge-art .at-night {
     display: none;
   }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .row-car {
+  .merge-sign {
+    position: absolute;
+    left: calc(var(--x) * var(--cell));
+    top: calc(var(--y) * var(--cell));
+    min-width: calc(24 * var(--cell)); /* wider than its two posts */
+    text-align: center;
+    padding: 0.3em 0.55em 0.2em;
+    border: 2px solid #ffffff;
+    background: #17533a;
+    color: #ffffff;
+    font-size: min(max(0.9375rem, 4 * var(--cell)), 7.5 * var(--cell)); /* never wider than its place in the picture */
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translate(-50%, -100%);
+  }
+  .merge-caption {
+    padding: 0.875rem var(--space-gutter);
+    background: #17533a;
+    color: #ffffff;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  @media screen {
+    html[data-theme="dark"] .merge .by-day {
+      display: none;
+    }
+    html[data-theme="dark"] .merge .at-night {
       display: block;
+    }
+    html[data-theme="dark"] .merge-sign {
+      border-color: #c3cdee;
+      background: #0b302f;
+    }
+    html[data-theme="dark"] .merge-caption {
+      background: #0b302f;
+    }
+  }
+
+  /* The risk engine's paths, on the night sky in both themes. */
+  .paths {
+    --cell: 3px;
+    background: #0f1a4a;
+    color: #ffffff;
+  }
+  .paths-fan {
+    position: relative;
+    width: calc(126 * var(--cell));
+    height: calc(72 * var(--cell));
+  }
+  .paths-fan img {
+    width: 100%;
+    height: 100%;
+  }
+  /* The ends of the time axis, and the key under the last day. */
+  .paths-start,
+  .paths-end {
+    position: absolute;
+    top: 100%;
+    font-size: min(var(--text-label), 4.4vw);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .paths-start {
+    left: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .paths-end {
+    right: var(--space-gutter);
+    margin-top: 0.25rem;
+    text-align: right;
+  }
+  .paths figcaption {
+    font-weight: 600;
+  }
+  /* Where the picture is narrow the words go above and below it. */
+  @media print, (max-width: 47.99rem), (min-width: 64rem) and (max-width: 79.99rem) {
+    .paths {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: auto;
+      padding-block: 1.25rem;
+    }
+    .paths figcaption {
+      display: contents;
+    }
+    .paths figcaption > * {
+      padding-inline: var(--space-gutter);
+    }
+    .paths .paths-title {
+      order: -1;
+    }
+    .paths-fan {
+      margin: 0.75rem 0 3.5rem auto;
+    }
+  }
+  /* Where it is wide they use the two corners that no path reaches. */
+  @media screen and (min-width: 48rem) and (max-width: 63.99rem), screen and (min-width: 80rem) {
+    .paths-fan {
       position: absolute;
-      left: 0;
-      right: 3rem;
-      bottom: 0;
-      height: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition:
-        transform 400ms var(--ease-out-soft),
-        opacity 200ms;
+      right: 0;
+      bottom: 15%;
     }
-    .row-car > svg {
+    /* There is room before the first day. */
+    .paths-start {
+      top: var(--tip);
+      right: 100%;
+      left: auto;
+      margin: -0.65em 0.5rem 0 0;
+    }
+    .paths figcaption {
       position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 3rem;
-      height: auto;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem;
     }
-    .drive-row:hover .row-car,
-    .drive-row:has(:focus-visible) .row-car {
-      opacity: 1;
-      transform: translateX(100%);
-      transition:
-        transform 1200ms cubic-bezier(0.45, 0, 0.25, 1),
-        opacity 150ms;
+  }
+  @media (max-width: 47.99rem) {
+    .auc {
+      aspect-ratio: auto;
     }
+  }
+  @media (max-width: 23.6rem) {
+    .paths {
+      --cell: 2px;
+    }
+  }
+  .gems {
+    background: #2866d0;
+  }
+  .gems img {
+    --cell: 2px;
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 140 * var(--cell));
+    width: calc(280 * var(--cell));
+    height: calc(150 * var(--cell));
+  }
+
+  /* The three gems need 150 cells in the width of the picture, and so do the signs over the roads. */
+  @media (min-width: 36rem) {
+    .paths {
+      --cell: 4px;
+    }
+  }
+  @media (min-width: 30rem) {
+    .gems img,
+    .merge {
+      --cell: 3px;
+    }
+  }
+  @media (min-width: 48rem) {
+    .paths {
+      --cell: 5px;
+    }
+    .gems img,
+    .merge {
+      --cell: 4px;
+    }
+  }
+  @media (min-width: 64rem) {
+    .paths {
+      --cell: 4px;
+    }
+    .gems img,
+    .merge {
+      --cell: 3px;
+    }
+  }
+  @media (min-width: 80rem) {
+    .paths {
+      --cell: 5px;
+    }
+    .gems img,
+    .merge {
+      --cell: 4px;
+    }
+  }
+  @media (min-width: 90rem) {
+    .gems img,
+    .merge {
+      --cell: 5px;
+    }
+  }
+  @media (min-width: 105rem) {
+    .paths {
+      --cell: 6px;
+    }
+    .gems img,
+    .merge {
+      --cell: 6px;
+    }
+  }
+  @media (min-width: 120rem) {
+    .paths {
+      --cell: 7px;
+    }
+  }
+  @media (min-width: 150rem) {
+    .paths {
+      --cell: 9px;
+    }
+    .gems img,
+    .merge {
+      --cell: 8px;
+    }
+  }
+
+  /* As a band across the window: no taller than it needs to be. */
+  @media screen and (min-width: 48rem) {
+    .paths-wide {
+      --cell: 4px;
+      aspect-ratio: auto;
+      height: 26rem;
+    }
+    .paths-wide .paths-fan {
+      position: absolute;
+      right: 0;
+      bottom: 4rem;
+      margin: 0;
+    }
+    /* There is room before the first day. */
+    .paths-wide .paths-start {
+      top: var(--tip);
+      right: 100%;
+      left: auto;
+      margin: -0.65em 0.5rem 0 0;
+    }
+    .paths-wide.paths figcaption {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem max(var(--space-gutter), (100% - var(--container-page)) / 2 + var(--space-gutter));
+    }
+  }
+  @media screen and (min-width: 64rem) {
+    .paths-wide {
+      --cell: 6px;
+      height: 32rem;
+    }
+  }
+  .gems-wide {
+    --cell: 2px;
+    aspect-ratio: auto;
+    height: calc(119 * var(--cell));
+  }
+  .gems-wide.gems img {
+    --cell: inherit;
+  }
+  @media (min-width: 35rem) {
+    .gems-wide {
+      --cell: 4px;
+      height: calc(78 * var(--cell)); /* the gems, without the grass and the deepest earth */
+    }
+    .gems-wide.gems img {
+      bottom: calc(-14 * var(--cell));
+    }
+  }
+
+  @media (min-width: 70rem) {
+    .gems-wide {
+      --cell: 8px;
+    }
+  }
+  @supports (width: round(up, 1px, 1px)) {
+    @media (min-width: 35rem) {
+      .gems-wide {
+        --cell: round(up, 100vw / 280, 1px);
+      }
+    }
+  }
+
+  /* The end of the page: the road runs out to the horizon under the way to reach him. */
+  .road-out {
+    position: relative;
+    padding-bottom: calc((var(--ground) + var(--glow)) * var(--px));
   }
 }
 
@@ -319,12 +734,14 @@ html[data-theme="dark"] {
   /* Keep the page from scrolling behind the open menu. */
   html:has(.command-menu[open]) {
     overflow: hidden;
+    /* Keeps the room of the scrollbar, so that the page does not shift. */
+    scrollbar-gutter: stable;
   }
 
   /* The backdrop does not cover the space kept for the scrollbar, so in light
      that strip would stay bright. This is --backdrop laid over --color-bg. */
   html:not([data-theme="dark"]):has(.command-menu[open]) {
-    background: color-mix(in srgb, var(--color-bg), rgb(22, 22, 26) 28%);
+    background: color-mix(in srgb, var(--color-bg), rgb(12, 26, 62) 45%);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -345,13 +762,90 @@ html[data-theme="dark"] {
    Unlayered, so these win over Tailwind utilities. */
 
 /* Short screens (400% zoom, landscape phones): the header scrolls away
-   instead of covering much of the page. */
+   instead of covering much of the page, and the top of the home page is
+   smaller, so that the car is in the first screen. */
 @media (max-height: 30rem) {
+  :root {
+    --text-hero: 2.75rem;
+  }
+  /* The links stand beside the name. */
+  .hero-words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1.75rem;
+    padding-top: 0;
+  }
+  .hero-words > p {
+    order: 1;
+    flex-basis: 100%;
+    margin-top: 0;
+    font-size: 1rem;
+  }
+  .hero-words > ul {
+    margin-top: 0;
+  }
+  /* The press areas of the links are taller than the links. */
+  @media (pointer: coarse) {
+    .hero-words > p {
+      margin-top: -0.75rem;
+    }
+  }
+  .site-header .site-bar {
+    padding-block: 2px;
+  }
+  @media (min-width: 40rem) {
+    .site-header .site-bar {
+      column-gap: 1.25rem;
+    }
+    .site-header nav {
+      order: 0;
+      width: auto;
+    }
+    @media (max-width: 47.99rem) {
+      .site-name {
+        display: none;
+      }
+    }
+  }
+  .strip h1 {
+    max-width: 30rem;
+    font-size: min(2.25rem, var(--text-title));
+  }
+  .strip > div:last-child {
+    padding-top: 0.25rem;
+  }
+  .strip .sky-words > p {
+    margin-block: 0;
+  }
   .site-header {
     position: static;
   }
   html {
     scroll-padding-top: 1.5rem;
+  }
+}
+
+/* Very large text on a phone: fewer than 14 letters fit on a line. */
+@media (max-width: 14rem) {
+  h1,
+  h2,
+  h3,
+  p,
+  dt,
+  dd,
+  li {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .t-learn {
+    white-space: normal;
+  }
+  .lane-page {
+    display: block !important;
+  }
+  .lane {
+    display: none;
   }
 }
 
@@ -367,27 +861,55 @@ html[data-theme="dark"] {
   .slider::-webkit-slider-thumb {
     appearance: auto;
   }
-  .contribution-cells {
+  .contribution-cells,
+  .auc svg,
+  .merge-sign,
+  .merge-caption,
+  .swatch,
+  .bar,
+  .lane,
+  .scene .layer {
     forced-color-adjust: none;
+  }
+  /* Dark lines on a canvas that may be black. */
+  .chart-cut {
+    stroke: CanvasText;
+  }
+  .chart-interval {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+  .swatch-interval {
+    border-color: Highlight;
+    background: color-mix(in srgb, Highlight 30%, Canvas);
+  }
+  /* The chosen option of the risk demo, and the current page. */
+  .choice:has(:checked) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
 }
 
 /* ────────────────────────────── Print ──────────────────────────────
    Dark ink on white in either theme, without what only works on screen. */
 @media print {
-  html,
-  html[data-theme="dark"] {
+  :root,
+  :root[data-theme="dark"] {
     color-scheme: light;
-    --color-bg: #ffffff;
+    --page-bg: #ffffff;
     --color-surface: #ffffff;
     --color-surface-2: #f2f2f2;
-    --color-ink: #000000;
-    --color-ink-muted: #333333;
-    --color-ink-subtle: #555555;
-    --color-line: #dddddd;
-    --color-line-strong: #999999;
-    --color-accent: #9a270c;
+    --page-ink: #000000;
+    --page-ink-muted: #333333;
+    --page-ink-subtle: #555555;
+    --page-line: #dddddd;
+    --page-line-strong: #999999;
+    --page-accent: #1a4bb0;
+    --sky: #ffffff;
     --shadow-pop: none;
+    --text-hero: 3rem;
+    --text-title: 2.25rem;
+    --text-display: 1.75rem;
     /* Filled buttons and chart shapes keep their fill, so their text stays readable. */
     print-color-adjust: exact;
   }
@@ -415,10 +937,68 @@ html[data-theme="dark"] {
   .site-header {
     position: static;
   }
+  /* Smaller pictures beside the words and closer sections, so that the pages fill up. */
+  main section,
+  main section > *,
+  main > div {
+    padding-block: 0.75rem !important;
+  }
+  .features {
+    gap: 1rem !important;
+  }
+  .feature,
+  .feature:nth-child(even) {
+    grid-template-columns: 23rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: 1.5rem;
+    padding-inline: var(--space-gutter);
+  }
+  .feature .feature-words {
+    order: 0;
+    padding-inline: 0 !important;
+  }
+  .feature:has(.gems) .feature-words {
+    grid-column: 1 / -1;
+  }
+  main ol {
+    gap: 1rem !important;
+  }
+  /* A grid would push a whole section to the next page. */
+  main section > div.grid {
+    display: block;
+  }
+  main section > div.grid > h2 {
+    margin-bottom: 0.5rem;
+  }
+  .auc {
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+  .auc strong {
+    font-size: 1.75rem;
+  }
+  .paths strong {
+    font-size: 1.375rem;
+  }
+  .paths-fan {
+    margin-top: 0 !important;
+  }
+  .paths,
+  .merge {
+    --cell: 2px !important;
+  }
+  /* Without the landscape its room is not needed, and the gems are only decoration. */
+  .strip,
+  .drive-hero,
+  .road-out {
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .gems,
+  .lane,
   .site-header nav,
   .header-controls,
   .skip-link,
-  .row-car,
   .copy-email,
   .live-demo {
     display: none !important;

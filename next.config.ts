@@ -8,7 +8,7 @@ const demoOrigins = [
 ];
 
 // Every page is prerendered, so there is no per-request nonce to give the inline
-// scripts (the two in layout.tsx and the ones Next.js writes), and script-src
+// scripts (the one in layout.tsx and the ones Next.js writes), and script-src
 // needs 'unsafe-inline'. The policy still blocks scripts, frames, and requests
 // to any origin not listed here, and stops other sites from framing this one.
 const csp = [

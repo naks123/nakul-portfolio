@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import PixelCar from "@/components/cars/PixelCar";
 import Container from "@/components/Container";
-import PageHeader from "@/components/PageHeader";
+import Strip from "@/components/scene/Strip";
 import TextLink from "@/components/TextLink";
 
 export const metadata: Metadata = {
@@ -11,22 +10,20 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <Container className="pb-(--space-section)">
-      <PageHeader title="Page not found">
-        <p className="mt-4 text-label text-ink-subtle">Error 404</p>
-        <p className="mt-2 max-w-measure text-lead text-ink-muted">
+    <>
+      <Strip view="missing" title="Page not found">
+        <p className="mt-2 text-lead font-semibold">Error 404</p>
+      </Strip>
+      <Container className="py-14 sm:py-20">
+        <p className="max-w-[44rem] text-[1.375rem] leading-[1.4] font-semibold sm:text-[1.75rem]">
           The link may be old or mistyped. My projects and experience are a good place to start.
         </p>
-      </PageHeader>
-      {/* The car stopped partway along the road. */}
-      <div className="border-b border-line-strong pl-[30%]">
-        <PixelCar id="van" className="block h-auto w-32" />
-      </div>
-      <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-        <TextLink href="/projects">Projects</TextLink>
-        <TextLink href="/experience">Experience</TextLink>
-        <TextLink href="/">Back home</TextLink>
-      </p>
-    </Container>
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
+          <TextLink href="/projects">Projects</TextLink>
+          <TextLink href="/experience">Experience</TextLink>
+          <TextLink href="/">Back home</TextLink>
+        </p>
+      </Container>
+    </>
   );
 }

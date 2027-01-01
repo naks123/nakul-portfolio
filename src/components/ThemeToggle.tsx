@@ -15,10 +15,10 @@ function applyTheme(theme: Theme) {
   root.classList.add("theme-switching");
   if (theme === "dark") root.dataset.theme = "dark";
   else delete root.dataset.theme;
-  // Created by the theme script in layout.tsx. Matches --color-bg in globals.css.
+  // Created by the theme script in layout.tsx. Matches --sky in globals.css.
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "dark" ? "#0d0d0f" : "#fcfcfa");
+    ?.setAttribute("content", theme === "dark" ? "#0b1338" : "#1a4bb0");
   void root.offsetHeight; // apply the new colors while transitions are off
   requestAnimationFrame(() => root.classList.remove("theme-switching"));
 }
@@ -41,7 +41,7 @@ function subscribe(onChange: () => void) {
 const clientTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 const serverTheme = (): Theme => "light";
 
-/** Light/dark switch. The choice is remembered; the script in layout.tsx applies it before first paint. */
+/** Day/night switch. The choice is remembered; the script in layout.tsx applies it before first paint. */
 export default function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, clientTheme, serverTheme);
   const next: Theme = theme === "dark" ? "light" : "dark";

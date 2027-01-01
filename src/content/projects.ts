@@ -1,5 +1,3 @@
-import type { CarId } from "./cars";
-
 export type ProjectImage = {
   /** Path under /public. */
   src: string;
@@ -37,7 +35,7 @@ export type ProjectDemo = {
   phone?: ProjectDemoPhone;
 };
 
-/** Text for the 1200x630 share card, which chat apps shrink to about 300px. */
+/** Text for the 1200x630 share card, which chat apps shrink to about 300px, and the facts in the band on the project's page. */
 export type ProjectCardText = {
   /** One sentence: about 50 characters fit on a line, 100 on two. */
   line: string;
@@ -48,10 +46,19 @@ export type ProjectCardText = {
 /** Figures the CaseStudy component can draw. The data is in its own content file. */
 export type CaseStudyFigureName = "master-equation";
 
+export type CaseStudyItem = {
+  term: string;
+  text: string;
+  figure?: string;
+  /** Percentages from `text`, drawn as bars over it. */
+  bars?: { label: string; value: string }[];
+};
+
 export type CaseStudyBlock =
-  | { kind: "text"; text: string }
+  /** `figure` is the one number to emphasize, spelled as in `text`. */
+  | { kind: "text"; text: string; figure?: string }
   /** Short titled points: a term and the detail under it. */
-  | { kind: "list"; items: { term: string; text: string }[] }
+  | { kind: "list"; items: CaseStudyItem[] }
   | {
       kind: "figure";
       figure: CaseStudyFigureName;
@@ -77,8 +84,6 @@ export type Project = {
   summary: string;
   /** What came of it, in one line, with the figures to emphasize. Shown in the project lists. */
   result: { text: string; figures: string[] };
-  /** Drives under its row in the lists and is parked at the top of its page. */
-  car: CarId;
   card: ProjectCardText;
   /** Short line under the title, e.g. who it was built with or for. */
   context?: string;
@@ -86,15 +91,14 @@ export type Project = {
   dates?: string;
   /** Most important first: the project rows show the first two. */
   tech: string[];
-  /** The body of the detail page, for projects without a `caseStudy`. */
-  bullets?: string[];
+  /** The body of the detail page, for projects without a `caseStudy`. `figure` as in a CaseStudyItem. */
+  bullets?: { text: string; figure?: string }[];
   /** A longer write-up, shown instead of `bullets`. */
   caseStudy?: CaseStudy;
   /** Public source code. Leave out for private or someone else's repository. */
   repo?: string;
   /** Live site or demo. */
   demo?: string;
-  images?: ProjectImage[];
   /** Embed the live app on the project page. */
   liveDemo?: ProjectDemo;
   /** Show the in-browser value-at-risk demo on the project page. */
@@ -113,6 +117,7 @@ const litLabsStudy: CaseStudy = {
         {
           kind: "text",
           text: "The app covers all 128 lessons of the UFLI Foundations phonics sequence. Grown-ups get their own area, with each reader's progress and a CSV export. No names, birthdates, photos, or audio are stored in any synced table.",
+          figure: "128",
         },
       ],
     },
@@ -156,6 +161,7 @@ const litLabsStudy: CaseStudy = {
         {
           kind: "text",
           text: "A new reader can take a short check with up to 10 stations, and the first station they miss sets their starting lesson. The hard part is the passing rule. Too loose, and guessing gets a child into lessons they cannot read. Too strict, and one slip sends a good reader back.",
+          figure: "10",
         },
         {
           kind: "list",
@@ -163,18 +169,31 @@ const litLabsStudy: CaseStudy = {
             {
               term: "First rule: 2 of 3",
               text: "Most questions had 3 choices, so a child who guessed every time would still pass about 26% of those stations.",
+              figure: "26%",
+              bars: [{ label: "Guessing passes", value: "26%" }],
             },
             {
               term: "Second rule: 3 of 3",
               text: "With 4 choices, guessing passes only 1.6% of the time. However, a child who gets 90% of answers right would pass a station just 73% of the time.",
+              figure: "73%",
+              bars: [
+                { label: "Guessing passes", value: "1.6%" },
+                { label: "A 90% reader passes", value: "73%" },
+              ],
             },
             {
               term: "Current rule: 4 of 5",
               text: "Guessing still passes 1.6% of the time, and the 90% reader now passes 92% of stations. A station stops as soon as the result is certain, so it takes 2 to 5 questions.",
+              figure: "92%",
+              bars: [
+                { label: "Guessing passes", value: "1.6%" },
+                { label: "A 90% reader passes", value: "92%" },
+              ],
             },
             {
               term: "What is left",
               text: "The errors add up. That same reader would clear all 10 stations only about 43% of the time, so a grown-up can still change a child's lesson by hand.",
+              figure: "43%",
             },
           ],
         },
@@ -275,10 +294,12 @@ const riskEngineStudy: CaseStudy = {
           // The only place on the site that states the test count. Recount with
           // pytest before changing it.
           text: "The suite has 221 tests: hand-computed values, Hypothesis property tests, simulations compared with published formulas, and headless runs of the app.",
+          figure: "221",
         },
         {
           kind: "text",
           text: "One group uses the Master Equation, which says the two parts must add up to the portfolio's lead on every path, not just on average. It covers 4 portfolios on 8 simulated 10-year Atlas markets, where both sides must agree to within 0.002 in log wealth on every day.",
+          figure: "0.002",
         },
         {
           kind: "figure",
@@ -309,6 +330,7 @@ const riskEngineStudy: CaseStudy = {
             {
               term: "Short histories fail on arithmetic",
               text: "With a 100-day lookback, a 99% historical VaR is exceeded on 1.98% of days even when returns are independent and identically distributed. The app shows that rate next to the test result.",
+              figure: "1.98%",
             },
             {
               term: "Real markets are messier",
@@ -332,7 +354,6 @@ export const projects: Project[] = [
       text: "Follows all 128 lessons of the UFLI Foundations phonics sequence and is live on the web.",
       figures: ["128"],
     },
-    car: "coupe",
     card: {
       line: "Early-literacy web app for the Boys & Girls Club of the Northern Indiana Corridor.",
       facts: [
@@ -387,7 +408,6 @@ export const projects: Project[] = [
       text: "Four market models, 10,000 simulated paths by default, and an error range on value at risk.",
       figures: ["10,000"],
     },
-    car: "rally",
     card: {
       line: "Monte Carlo VaR and expected shortfall in Python.",
       facts: [
@@ -410,7 +430,6 @@ export const projects: Project[] = [
       text: "The study recorded 20,000+ trials, with reaction times logged.",
       figures: ["20,000+"],
     },
-    car: "formula",
     card: {
       line: "Web-based reinforcement learning task.",
       facts: [
@@ -422,9 +441,12 @@ export const projects: Project[] = [
     context: "Research experiment presented at Mount Sinai",
     tech: ["JavaScript", "jsPsych", "Python"],
     bullets: [
-      "Worked on the task in JavaScript with jsPsych. Participants learn reward rules that change between rounds.",
-      "The task uses randomized experiment logic, probabilistic reward schedules (80/20), and reaction time logging. The study recorded 20,000+ trials from 100 participants recruited through Prolific.",
-      "Analyzed response patterns in Python and presented the work at Mount Sinai.",
+      { text: "Worked on the task in JavaScript with jsPsych. Participants learn reward rules that change between rounds." },
+      {
+        text: "The task uses randomized experiment logic, probabilistic reward schedules (80/20), and reaction time logging. The study recorded 20,000+ trials from 100 participants recruited through Prolific.",
+        figure: "20,000+",
+      },
+      { text: "Analyzed response patterns in Python and presented the work at Mount Sinai." },
     ],
   },
 ];

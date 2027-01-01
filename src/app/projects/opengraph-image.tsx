@@ -8,10 +8,6 @@ export default function Image() {
   return renderOgImage({
     title: "Projects",
     line: "An app, a risk engine, and a research experiment.",
-    facts: [
-      { value: "Lit Labs", label: "Early-literacy app" },
-      { value: "Risk engine", label: "Monte Carlo VaR" },
-      { value: "Gem Hunters", label: "Learning experiment" },
-    ],
+    car: "rally",
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Section from "@/components/Section";
+import Band from "@/components/Band";
 import {
   equalCovariance,
   histogram,
@@ -104,8 +104,8 @@ export default function RiskDemo() {
   const percent = settings.alpha * 100;
 
   return (
-    <Section headingId="risk-demo" heading="Try it">
-      <p className="max-w-measure text-lead text-ink">
+    <Band headingId="risk-demo" heading="Try it" tone="surface">
+      <p className="max-w-[44rem] text-lead">
         How much could $100,000 in three stocks lose?{" "}
         <span className="print:hidden">
           Change the settings and the simulation reruns in your browser.
@@ -118,7 +118,7 @@ export default function RiskDemo() {
 
       <div className="needs-js mt-6">
         {/* Results come first, so that the chart shows above the sliders that move it. */}
-        <dl className="grid grid-cols-2 items-end gap-x-6 gap-y-4 sm:grid-cols-[5fr_5fr_9fr] sm:gap-x-4">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] items-end gap-x-6 gap-y-4 sm:grid-cols-[5fr_5fr_9fr] sm:gap-x-4">
           <Stat term={`${percent}% VaR`} value={result && dollars(result.valueAtRisk)} />
           <Stat term="Expected shortfall" value={result && dollars(result.expectedShortfall)} />
           <Stat
@@ -139,7 +139,7 @@ export default function RiskDemo() {
           />
         </dl>
         <Chart result={result} />
-        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 sm:items-end lg:grid-cols-3 print:hidden">
+        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 sm:items-end lg:gap-x-12 print:hidden">
           <Slider
             label="Volatility of each stock"
             value={settings.volatility}
@@ -182,7 +182,7 @@ export default function RiskDemo() {
           <button
             type="button"
             onClick={() => setSeed((s) => s + 1)}
-            className="min-h-11 self-end justify-self-start rounded-card border border-line-strong px-5 text-sm font-medium text-ink transition-colors duration-(--duration-hover) hover:border-ink hover:bg-surface-2"
+            className="min-h-11 self-end justify-self-start rounded-card border border-line-strong px-5 text-sm font-bold text-ink transition-colors duration-(--duration-hover) hover:border-ink hover:bg-surface-2"
           >
             Draw new random paths
           </button>
@@ -200,7 +200,7 @@ export default function RiskDemo() {
       </p>
 
       <details className="mt-4 text-sm text-ink-muted">
-        <summary className="w-fit cursor-pointer py-1 font-medium text-ink pointer-coarse:py-3">
+        <summary className="w-fit cursor-pointer py-1 font-bold text-ink pointer-coarse:py-3">
           What is simplified here
         </summary>
         <ul className="mt-2 flex max-w-measure list-disc flex-col gap-2 pl-5">
@@ -224,16 +224,16 @@ export default function RiskDemo() {
           <li>Educational, not investment advice.</li>
         </ul>
       </details>
-    </Section>
+    </Band>
   );
 }
 
 /** `wide` takes a whole row on a phone, where a range does not fit in half of one. */
 function Stat({ term, value, wide }: { term: string; value: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={wide ? "col-span-2 sm:col-span-1" : undefined}>
+    <div className={wide ? "col-span-full sm:col-span-1" : undefined}>
       <dt className="text-sm text-ink-muted">{term}</dt>
-      <dd className="mt-1 text-h2 font-medium text-ink tabular-nums">
+      <dd className="text-h2 font-extrabold text-ink tabular-nums">
         {value ?? <span aria-label="Calculating">…</span>}
       </dd>
     </div>
@@ -259,11 +259,11 @@ function Slider({
   const id = useId();
   return (
     <div>
-      <div className="flex justify-between gap-4 pb-1 text-sm">
+      <div className="flex flex-wrap justify-between gap-x-4 pb-1 text-sm">
         <label htmlFor={id} className="text-ink-muted">
           {label}
         </label>
-        <span aria-hidden="true" className="whitespace-nowrap text-ink tabular-nums">
+        <span aria-hidden="true" className="font-semibold text-ink tabular-nums">
           {text}
         </span>
       </div>
@@ -302,7 +302,7 @@ function Choice({
         {options.map((option) => (
           <label
             key={option}
-            className="relative inline-flex min-h-11 cursor-pointer items-center rounded-card border border-line-strong px-3.5 text-sm text-ink tabular-nums has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-3"
+            className="relative choice inline-flex min-h-11 cursor-pointer items-center rounded-card border border-line-strong px-3.5 text-sm text-ink tabular-nums has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-3"
           >
             <input
               type="radio"
@@ -352,6 +352,7 @@ function Chart({ result }: { result: Result | null }) {
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
             {result.interval ? (
               <rect
+                className="chart-interval"
                 x={x(result.interval[0])}
                 width={x(result.interval[1]) - x(result.interval[0])}
                 height="100"
@@ -375,19 +376,20 @@ function Chart({ result }: { result: Result | null }) {
                     width={split - left}
                     y={100 - height}
                     height={height}
-                    fill="var(--color-ink-subtle)"
+                    fill="var(--bars)"
                   />
                   <rect
                     x={split}
                     width={right - split}
                     y={100 - height}
                     height={height}
-                    fill="var(--color-accent)"
+                    fill="var(--tail)"
                   />
                 </g>
               );
             })}
             <line
+              className="chart-cut"
               x1={cut}
               x2={cut}
               y1="0"
@@ -406,10 +408,10 @@ function Chart({ result }: { result: Result | null }) {
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-ink-muted">
         <li className="flex items-center gap-2">
-          <span className="size-3 bg-accent" /> Losses at or beyond VaR
+          <span className="swatch size-3 bg-(--tail)" /> Losses at or beyond VaR
         </li>
         <li className="flex items-center gap-2">
-          <span className="size-3 border border-accent/55 bg-accent/16" /> 95% interval on VaR
+          <span className="swatch swatch-interval size-3 border border-accent/55 bg-accent/16" /> 95% interval on VaR
         </li>
       </ul>
     </div>

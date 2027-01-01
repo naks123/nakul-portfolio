@@ -5,7 +5,7 @@
  * (https://affectui.com). Kept: the sliding line whose leading edge runs ahead,
  * and the radio group keyboard. Dropped: every other variant and size, drag to
  * pick, icons, counts, badges, and sideways scrolling. Styles are in
- * ../cars/cars.css.
+ * ../scene/scene.css.
  *
  * MIT License
  *

@@ -414,19 +414,24 @@ function van() {
   return { s, hub };
 }
 
-// The last value of each car: lighter outlines and tires for the dark theme,
-// where the thin dark parts would sink into a near-black page.
+// The last value of each car: a lighter outline for the night, where the thin
+// dark one would sink into the dark, and tires a step darker than the road. Everything else but the lamps is dimmed below.
 const list = [
-  ["coupe", "Coupe", coupe(), { o: "#571a17", b: "#d8331f", l: "#f4705a", d: "#a32218", g: "#33475c", w: "#e9f3f7", t: "#3a3a44", h: "#b9bdc6", r: "#ff9a3d" }, { o: "#86302a", t: "#5d5d6b" }],
-  ["rally", "Rally", rally(), { o: "#33204f", b: "#7a4fb0", l: "#ac87dc", d: "#573585", g: "#3b4c68", w: "#f3f1f5", t: "#3a3a44", h: "#a5dcc2", r: "#e2432e" }, { o: "#644a90", t: "#5d5d6b" }],
-  ["pickup", "Pickup", pickup(), { o: "#1d3a2c", b: "#33875a", l: "#72ba8b", d: "#246243", g: "#3a5266", w: "#f3f0dc", t: "#3a3a44", h: "#b4b8bf", r: "#dd4a33" }, { o: "#3a6450", t: "#5d5d6b" }],
-  ["formula", "Formula", formula(), { o: "#55430f", b: "#eeb211", l: "#ffdb63", d: "#b9800c", a: "#2f6fb5", g: "#26303c", w: "#f4f4ee", t: "#3a3a44", h: "#a9adb6", r: "#e2432e" }, { o: "#7d6420", t: "#5d5d6b" }],
-  ["van", "Van", van(), { o: "#2c4a4c", b: "#efe4c8", l: "#fffaf0", d: "#1f7f7d", a: "#31a39c", g: "#3b5668", w: "#dcecef", t: "#3a3a44", h: "#b9bdc2", r: "#e0553a" }, { o: "#4b7072", t: "#5d5d6b" }],
+  ["coupe", "Coupe", coupe(), { o: "#571a17", b: "#d8331f", l: "#f4705a", d: "#a32218", g: "#33475c", w: "#e9f3f7", t: "#3a3a44", h: "#b9bdc6", r: "#ff9a3d" }, { o: "#86302a", t: "#0c1129" }],
+  ["rally", "Rally", rally(), { o: "#33204f", b: "#7a4fb0", l: "#ac87dc", d: "#573585", g: "#3b4c68", w: "#f3f1f5", t: "#3a3a44", h: "#a5dcc2", r: "#e2432e" }, { o: "#644a90", t: "#0c1129" }],
+  ["pickup", "Pickup", pickup(), { o: "#1d3a2c", b: "#33875a", l: "#72ba8b", d: "#246243", g: "#3a5266", w: "#f3f0dc", t: "#3a3a44", h: "#b4b8bf", r: "#dd4a33" }, { o: "#3a6450", t: "#0c1129" }],
+  ["formula", "Formula", formula(), { o: "#55430f", b: "#eeb211", l: "#ffdb63", d: "#b9800c", a: "#2f6fb5", g: "#26303c", w: "#f4f4ee", t: "#3a3a44", h: "#a9adb6", r: "#e2432e" }, { o: "#7d6420", t: "#0c1129" }],
+  ["van", "Van", van(), { o: "#2c4a4c", b: "#efe4c8", l: "#fffaf0", d: "#1f7f7d", a: "#31a39c", g: "#3b5668", w: "#dcecef", t: "#3a3a44", h: "#b9bdc2", r: "#e0553a" }, { o: "#4b7072", t: "#0c1129" }],
 ];
+
+/** A daylight color under the night sky: a quarter of the way to its blue. */
+const dim = (hex) =>
+  "#" + [1, 3, 5].map((i, n) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.76 + [20, 32, 84][n] * 0.24).toString(16).padStart(2, "0")).join("");
 
 const q = JSON.stringify;
 const body = list
-  .map(([id, name, { s, hub }, palette, dark]) => {
+  .map(([id, name, { s, hub }, palette, night]) => {
+    const dark = Object.fromEntries(Object.entries(palette).filter(([k]) => !"wr".includes(k)).map(([k, v]) => [k, night[k] ?? dim(v)]));
     const rows = s.px.map((r) => r.join(""));
     // Trim empty rows above and below, and empty columns either side, so the tires are the last row.
     const top = rows.findIndex((r) => /[^.]/.test(r));
@@ -446,7 +451,7 @@ const body = list
 ${out.map((r) => `      ${q(r)},`).join("\n")}
     ],
     palette: { ${colors.map(([k, v]) => `${k}: ${q(v)}`).join(", ")} },
-    dark: { ${Object.entries(dark).map(([k, v]) => `${k}: ${q(v)}`).join(", ")} },
+    dark: { ${Object.entries(dark).filter(([k]) => used.has(k)).map(([k, v]) => `${k}: ${q(v)}`).join(", ")} },
     wheels: [${wheels}],
     spokes: ${hub.spokes},
     spin: [
@@ -467,7 +472,7 @@ export type Car = {
   /** One string per pixel row. "." is empty; any other character is a key of \`palette\`. Faces right. */
   rows: string[];
   palette: Record<string, string>;
-  /** Colors that replace the ones in \`palette\` on the dark theme. */
+  /** Colors that replace the ones in \`palette\` at night. */
   dark: Record<string, string>;
   /** Wheel hubs and radius, in sprite pixels. */
   wheels: { x: number; y: number; r: number }[];

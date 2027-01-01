@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import PixelCar from "@/components/cars/PixelCar";
 import CommandMenu, { type CommandItem } from "@/components/CommandMenu";
 import Container from "@/components/Container";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -19,15 +20,18 @@ export default function Nav({ searchItems }: { searchItems: CommandItem[] }) {
   const pathname = usePathname();
 
   return (
-    <header className="site-header sticky top-0 z-40 bg-bg">
+    <header className="site-header on-sky sticky top-0 z-40 bg-bg">
       <Container>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-line py-3 pointer-coarse:gap-y-0 pointer-coarse:py-1.5">
+        <div className="site-bar flex flex-wrap items-center gap-x-6 gap-y-2 py-3 lg:gap-x-8 max-[24rem]:gap-x-3 pointer-coarse:gap-y-0 pointer-coarse:py-1.5">
           <Link
             href="/"
+            aria-label={profile.name}
             aria-current={pathname === "/" ? "page" : undefined}
-            className="inline-flex items-center font-medium whitespace-nowrap text-ink pointer-coarse:min-h-11"
+            className="inline-flex items-center gap-3 font-bold max-[24rem]:gap-2 whitespace-nowrap text-ink pointer-coarse:min-h-11"
           >
-            {profile.name}
+            <PixelCar id="coupe" className="h-6 w-[4.875rem]" />
+            {/* On the home page the name stands large right under this. */}
+            <span className={pathname === "/" ? "sr-only" : "site-name text-[min(1em,5.4vw)] max-[11rem]:sr-only"}>{profile.name}</span>
           </Link>
 
           {/* Below md the links take their own row, so the controls never wrap. */}
@@ -49,7 +53,7 @@ export default function Nav({ searchItems }: { searchItems: CommandItem[] }) {
                       }}
                       className={`${linkStyle} ${
                         active
-                          ? "text-ink underline decoration-accent decoration-2 underline-offset-8"
+                          ? "font-bold text-ink underline decoration-accent decoration-2 underline-offset-8"
                           : "text-ink-muted"
                       }`}
                     >

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Container from "@/components/Container";
+import Layer from "@/components/scene/Layer";
 import SocialLinks from "@/components/SocialLinks";
 import { navigation } from "@/content/navigation";
 import { profile } from "@/content/profile";
@@ -10,9 +11,13 @@ const quiet =
 
 export default function Footer() {
   return (
-    <footer className="text-label print:hidden">
+    <footer className="site-footer on-sky on-grass relative bg-bg text-label print:hidden">
+      {/* The grass along the road, unless the page already ends in the landscape. */}
+      <div className="footer-grass" aria-hidden="true">
+        <Layer name="verge" tiled />
+      </div>
       <Container>
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-line py-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6">
           <Link href="/" className={quiet}>
             © {profile.name}
           </Link>

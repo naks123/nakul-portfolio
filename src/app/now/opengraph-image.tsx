@@ -9,10 +9,6 @@ export default function Image() {
   return renderOgImage({
     title: "Now",
     line: `What I am working on. Updated ${now.updated}.`,
-    facts: [
-      { value: "Research", label: "Deepfake detection" },
-      { value: "Lit Labs", label: "Early-literacy app" },
-      { value: "Sleep Pod", label: "Operations platform" },
-    ],
+    car: "van",
   });
 }

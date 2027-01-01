@@ -8,10 +8,5 @@ export default function Image() {
   return renderOgImage({
     title: "About",
     line: "Coursework, technical skills, and contact.",
-    facts: [
-      { value: "Python, TypeScript", label: "Languages" },
-      { value: "PyTorch, NumPy", label: "Libraries" },
-      { value: "Email", label: "and links" },
-    ],
   });
 }

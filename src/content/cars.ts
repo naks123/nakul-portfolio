@@ -8,7 +8,7 @@ export type Car = {
   /** One string per pixel row. "." is empty; any other character is a key of `palette`. Faces right. */
   rows: string[];
   palette: Record<string, string>;
-  /** Colors that replace the ones in `palette` on the dark theme. */
+  /** Colors that replace the ones in `palette` at night. */
   dark: Record<string, string>;
   /** Wheel hubs and radius, in sprite pixels. */
   wheels: { x: number; y: number; r: number }[];
@@ -48,7 +48,7 @@ export const cars: Car[] = [
       "..............ttttt........................................ttttt.............",
     ],
     palette: { o: "#571a17", b: "#d8331f", l: "#f4705a", d: "#a32218", g: "#33475c", w: "#e9f3f7", t: "#3a3a44", h: "#b9bdc6", r: "#ff9a3d" },
-    dark: { o: "#86302a", t: "#5d5d6b" },
+    dark: { o: "#86302a", b: "#a92e2c", l: "#be5d59", d: "#812226", g: "#2c3e5a", t: "#0c1129", h: "#9197ab" },
     wheels: [{ x: 16, y: 17, r: 6 }, { x: 61, y: 17, r: 6 }],
     spokes: 5,
     spin: [
@@ -92,7 +92,7 @@ export const cars: Car[] = [
       "............ttttt....................................ttttt............",
     ],
     palette: { o: "#33204f", b: "#7a4fb0", l: "#ac87dc", d: "#573585", g: "#3b4c68", w: "#f3f1f5", t: "#3a3a44", h: "#a5dcc2", r: "#e2432e" },
-    dark: { o: "#644a90", t: "#5d5d6b" },
+    dark: { o: "#644a90", b: "#62449a", l: "#886ebb", d: "#473079", g: "#324163", t: "#0c1129", h: "#82afa8" },
     wheels: [{ x: 14, y: 21, r: 6 }, { x: 55, y: 21, r: 6 }],
     spokes: 6,
     spin: [
@@ -136,7 +136,7 @@ export const cars: Car[] = [
       "...............ttttt............................................ttttt...........",
     ],
     palette: { o: "#1d3a2c", b: "#33875a", l: "#72ba8b", d: "#246243", g: "#3a5266", w: "#f3f0dc", t: "#3a3a44", h: "#b4b8bf", r: "#dd4a33" },
-    dark: { o: "#3a6450", t: "#5d5d6b" },
+    dark: { o: "#3a6450", b: "#2c6e59", l: "#5b957e", d: "#205247", g: "#314662", t: "#0c1129", h: "#8e94a5" },
     wheels: [{ x: 17, y: 20, r: 7 }, { x: 66, y: 20, r: 7 }],
     spokes: 4,
     spin: [
@@ -170,7 +170,7 @@ export const cars: Car[] = [
       "..........ttttt...........................................ttttt................",
     ],
     palette: { o: "#55430f", b: "#eeb211", l: "#ffdb63", d: "#b9800c", a: "#2f6fb5", g: "#26303c", w: "#f4f4ee", t: "#3a3a44", h: "#a9adb6", r: "#e2432e" },
-    dark: { o: "#7d6420", t: "#5d5d6b" },
+    dark: { o: "#7d6420", b: "#ba8f21", l: "#c7ae5f", d: "#91691d", a: "#295c9e", g: "#222c42", t: "#0c1129", h: "#858b9e" },
     wheels: [{ x: 12, y: 11, r: 6 }, { x: 60, y: 11, r: 6 }],
     spokes: 5,
     spin: [
@@ -218,7 +218,7 @@ export const cars: Car[] = [
       ".............ttttt......................................ttttt.............",
     ],
     palette: { o: "#2c4a4c", b: "#efe4c8", l: "#fffaf0", d: "#1f7f7d", a: "#31a39c", g: "#3b5668", w: "#dcecef", t: "#3a3a44", h: "#b9bdc2", r: "#e0553a" },
-    dark: { o: "#4b7072", t: "#5d5d6b" },
+    dark: { o: "#4b7072", b: "#bab5ac", l: "#c7c6cb", d: "#1c6873", a: "#2a848b", g: "#324963", t: "#0c1129", h: "#9197a8" },
     wheels: [{ x: 15, y: 25, r: 6 }, { x: 58, y: 25, r: 6 }],
     spokes: 6,
     spin: [

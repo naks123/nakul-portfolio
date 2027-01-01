@@ -1,15 +1,5 @@
 import { cars, type CarId } from "@/content/cars";
 
-/** Cars on the header lines of the inner pages; styles in globals.css. Put it last in a header whose bottom edge meets a hairline. */
-export function ParkedCar({ id }: { id: CarId }) {
-  const car = cars.find((c) => c.id === id) ?? cars[0];
-  return (
-    <span className="parked-car" style={{ "--cols": car.rows[0].length } as React.CSSProperties}>
-      <PixelCar id={id} className="block h-auto w-full" />
-    </span>
-  );
-}
-
 /** One path per color: each run of equal pixels is a 1px tall bar, "M x y h length v1 h-length z". */
 function paths(rows: string[]) {
   const d: Record<string, string> = {};

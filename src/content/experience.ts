@@ -43,7 +43,7 @@ export const experience: Experience[] = [
     end: "Present",
     summary: "Deepfake detection for live video calls: benchmarking published audio and video detectors.",
     result: {
-      text: "201,670 clip scores from 5 published audio models. The best reached 0.978 AUC on In-the-Wild, but all 5 managed only 0.54 to 0.64 on the soundtracks of 2 video datasets.",
+      text: "201,670 clip scores from 5 published audio models. The best reached 0.978 AUC on In-the-Wild, but all 5 managed only 0.54 to 0.64 on the soundtracks of 2 video datasets, where 0.5 is guessing.",
       figures: ["201,670", "0.978", "0.54 to 0.64"],
     },
     stats: [

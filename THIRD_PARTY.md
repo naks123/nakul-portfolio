@@ -5,7 +5,7 @@ below.
 
 | What | Where | From | License |
 | --- | --- | --- | --- |
-| Segmented control | `src/components/vendor/segmented-control.tsx`, and its styles in `src/components/cars/cars.css` (the "Picker" part) | [affectUI](https://affectui.com) | MIT, Copyright (c) 2026 Florian Höller (adfects) |
+| Segmented control | `src/components/vendor/segmented-control.tsx`, and the `.seg` rules in `src/components/scene/scene.css` | [affectUI](https://affectui.com) | MIT, Copyright (c) 2026 Florian Höller (adfects) |
 | Copy feedback hook | `src/lib/use-copy-feedback.ts` | [Arc UI](https://uiarc.dev) | MIT, Copyright (c) 2026 Elia Kuratli |
 | Loading orb | the `thinking-orbs` package | [Libraries.dev](https://libraries.dev) | MIT, Copyright (c) 2026 Jakub Antalik |
 | "Learn more" link hover | `src/app/globals.css`, `src/components/TextLink.tsx` | [transitions.dev](https://transitions.dev) | Transitions.dev License, Copyright (c) 2026 Jakub Antalik / Transitions.dev |
@@ -34,6 +34,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+The typeface is [Overpass](https://github.com/RedHatOfficial/Overpass), under the SIL Open Font License 1.1, in `src/assets/fonts/OFL.txt`.
 
 ## Transitions.dev License
 
