@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import CaseStudy from "@/components/CaseStudy";
+import Band, { FactBand } from "@/components/Band";
+import CaseStudy, { sectionId } from "@/components/CaseStudy";
 import Container from "@/components/Container";
 import Figures from "@/components/Figures";
 import JsonLd from "@/components/JsonLd";
 import LiveDemo from "@/components/LiveDemo";
-import Pill from "@/components/Pill";
+import { ProjectPicture } from "@/components/Pictures";
 import RiskDemoLoader from "@/components/RiskDemoLoader";
-import SplitWords from "@/components/SplitWords";
-import TagList from "@/components/TagList";
+import Strip from "@/components/scene/Strip";
+import { projectView } from "@/components/scene/views";
+import TextLink, { linkClass } from "@/components/TextLink";
+import Words from "@/components/Words";
 import { getProject, projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { projectJsonLd } from "@/lib/structured-data";
@@ -42,114 +45,81 @@ export default async function ProjectPage({ params }: Params) {
 
   if (!project) notFound();
 
-  const [lead, ...rest] = project.images ?? [];
-  const ongoing = project.dates?.endsWith("Present") ? "In\u00a0progress" : null;
-  const eyebrow = [project.context, ongoing, project.dates].filter(Boolean).join(" · ");
+  const { liveDemo, riskDemo, caseStudy, bullets, card } = project;
+  const sections = [
+    ...(liveDemo ? [{ id: "live-demo", label: "Try it", className: liveDemo.phone ? "needs-js-embed" : "needs-js" }] : []),
+    ...(riskDemo ? [{ id: "risk-demo", label: "Try it", className: undefined }] : []),
+    ...(caseStudy?.sections ?? []).map(({ heading }) => ({ id: sectionId(heading), label: heading, className: undefined })),
+  ];
+  // No-break spaces keep the dates on one line.
+  const dates = project.dates?.replaceAll(" ", "\u00a0");
 
   return (
-    <Container className="pb-(--space-section) print:pb-0">
+    <article>
       <JsonLd data={projectJsonLd(project)} />
-      <article>
-        <header className="pt-[clamp(3rem,8vw,6rem)] pb-[clamp(2.5rem,6vw,4rem)]">
-          <Pill href="/projects" variant="outline" size="sm">
-            ← Projects
-          </Pill>
-          {eyebrow ? (
-            <p data-reveal className="mt-10 text-label text-ink-subtle uppercase">
-              {eyebrow}
+      <Strip
+        view={projectView(project.slug)}
+        title={project.name}
+        above={
+          <p className="mb-2">
+            <Link href="/projects" className={`${linkClass} text-label font-semibold`}>
+              ← Projects
+            </Link>
+          </p>
+        }
+      >
+        {project.context ? <p className="mt-2 text-lead font-semibold">
+            <Words>{project.context.replace(" · ", ", ")}</Words>
+          </p> : null}
+        {dates ? <p className="font-semibold">{dates}</p> : null}
+      </Strip>
+
+      <Container className="grid gap-x-16 gap-y-6 py-12 sm:py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <p className="text-[1.375rem] leading-[1.4] font-semibold text-pretty sm:text-[1.75rem]">
+          <Words>{project.summary}</Words>
+        </p>
+        <div className="lg:pt-1.5">
+          <p className="text-ink-muted">{project.tech.join(", ")}</p>
+          {project.demo || project.repo ? (
+            <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+              {project.demo ? <TextLink href={project.demo}>Live app ↗</TextLink> : null}
+              {project.repo ? <TextLink href={project.repo}>Source on GitHub ↗</TextLink> : null}
             </p>
           ) : null}
-          <h1
-            data-reveal="words"
-            className={`${eyebrow ? "mt-4" : "mt-10"} text-h2 font-medium`}
-          >
-            <SplitWords text={project.name} />
-          </h1>
-          <p data-reveal className="mt-6 max-w-2xl text-lead text-ink-muted">
-            {project.summary}
-          </p>
-          <div data-reveal className="mt-8">
-            <TagList items={project.tech} />
-          </div>
-          {project.demo || project.repo ? (
-            <div data-reveal className="mt-8 flex flex-wrap gap-3">
-              {project.demo ? (
-                <Pill href={project.demo} external>
-                  Live site ↗
-                </Pill>
-              ) : null}
-              {project.repo ? (
-                <Pill href={project.repo} variant="outline" external>
-                  Source on GitHub ↗
-                </Pill>
-              ) : null}
-            </div>
-          ) : null}
-        </header>
-
-        {project.liveDemo ? <LiveDemo demo={project.liveDemo} name={project.name} /> : null}
-        {project.riskDemo ? <RiskDemoLoader /> : null}
-
-        {lead ? (
-          <figure data-reveal className="mb-6 overflow-hidden rounded-card border border-line bg-surface">
-            <Image
-              src={lead.src}
-              alt={lead.alt}
-              width={lead.width}
-              height={lead.height}
-              sizes="(min-width: 80rem) 76rem, 100vw"
-              loading="eager"
-              className="h-auto w-full"
-            />
-          </figure>
-        ) : null}
-
-        {project.caseStudy ? (
-          <CaseStudy study={project.caseStudy} />
-        ) : project.bullets?.length ? (
-          <section
-            data-reveal
-            aria-labelledby="details"
-            className="grid gap-6 rounded-card border border-line bg-surface p-(--space-card) lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-x-16"
-          >
-            <h2 id="details" className="self-start text-h3 font-medium">
-              Details
-            </h2>
-            <ul className="flex flex-col gap-5">
-              {project.bullets.map((bullet) => (
-                <li key={bullet} className="flex gap-3 text-ink-muted">
-                  <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent" />
-                  <span className="max-w-measure">
-                    <Figures text={bullet} />
-                  </span>
+        </div>
+        {sections.length > 2 ? (
+          <nav aria-label="On this page" className="print:hidden lg:col-span-2">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
+              {sections.map(({ id, label, className }) => (
+                <li key={id} className={className}>
+                  <a href={`#${id}`} className={`${linkClass} font-semibold`}>
+                    {label}
+                  </a>
                 </li>
               ))}
             </ul>
-          </section>
+          </nav>
         ) : null}
+      </Container>
 
-        {rest.length ? (
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {rest.map((image, i) => (
-              <figure
-                key={image.src}
-                data-reveal
-                style={{ "--reveal-index": i } as React.CSSProperties}
-                className="overflow-hidden rounded-card border border-line bg-surface"
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(min-width: 48rem) 38rem, 100vw"
-                  className="h-auto w-full"
-                />
-              </figure>
+      {liveDemo ? <LiveDemo demo={liveDemo} name={project.name} /> : null}
+      {riskDemo ? <RiskDemoLoader /> : null}
+      {/* The live app is its own picture. */}
+      {liveDemo ? null : <ProjectPicture project={project} wide />}
+      <FactBand facts={card.facts} />
+
+      {caseStudy ? <CaseStudy study={caseStudy} /> : null}
+      {bullets?.length ? (
+        <Band headingId="details" heading="Details">
+          <ul className="flex max-w-[44rem] flex-col gap-5 text-lead">
+            {bullets.map(({ text, figure }) => (
+              <li key={text}>
+                <Figures text={text} figures={figure ? [figure] : []} />
+              </li>
             ))}
-          </div>
-        ) : null}
-      </article>
-    </Container>
+          </ul>
+        </Band>
+      ) : null}
+    </article>
   );
 }

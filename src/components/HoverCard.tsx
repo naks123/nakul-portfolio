@@ -40,14 +40,13 @@ export default function HoverCard({
       }}
     >
       {trigger}
-      {/* Opens upward so it never drops below the fold on a laptop, and shifts
-          left below lg so it stays inside a tablet screen. pb-3 (not margin)
-          bridges the gap, so moving the pointer from the icon into the card
-          doesn't cross dead space and close it. Never on touch: a tap there
-          should just follow the link. */}
+      {/* Opens downward, clear of the sticky header, and shifts left below lg so
+          it stays inside a tablet screen. pt-3 (not margin) bridges the gap, so
+          moving the pointer from the link into the card doesn't cross dead space
+          and close it. Never on touch: a tap there should just follow the link. */}
       <div
         ref={card}
-        className={`invisible absolute bottom-full -left-16 z-30 hidden pb-3 opacity-0 transition-[opacity,visibility] duration-200 lg:left-0 ${
+        className={`invisible absolute top-full -left-16 z-30 hidden pt-3 opacity-0 transition-[opacity,visibility] duration-200 lg:left-0 ${
           dismissed
             ? ""
             : "group-hover:visible group-hover:opacity-100 group-has-focus-visible:visible group-has-focus-visible:opacity-100 [@media(hover:hover)]:md:block"

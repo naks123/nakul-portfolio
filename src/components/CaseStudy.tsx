@@ -1,29 +1,40 @@
+import Band from "@/components/Band";
 import Figures from "@/components/Figures";
 import MasterEquationFigure from "@/components/MasterEquationFigure";
-import type { CaseStudy as CaseStudyData, CaseStudyBlock } from "@/content/projects";
+import type { CaseStudy as CaseStudyData, CaseStudyBlock, CaseStudyItem } from "@/content/projects";
 
 const FIGURES = { "master-equation": MasterEquationFigure };
+const marked = (figure?: string) => (figure ? [figure] : []);
 
-/* From lg up the section heading has its own column. Text and lists sit beside
-   it; figures take the whole card. */
-function Block({ block }: { block: CaseStudyBlock }) {
+function Bars({ bars }: { bars: NonNullable<CaseStudyItem["bars"]> }) {
+  return bars.map(({ label, value }) => (
+    <span key={label} className="mb-3 block">
+      <span className="flex items-baseline justify-between gap-3 text-label font-semibold text-ink">
+        {label} <span className="text-h3 font-extrabold tabular-nums">{value}</span>
+      </span>
+      <span className="mt-1 block h-4 bg-surface-2">
+        <span className="bar block h-full" style={{ width: value }} />
+      </span>
+    </span>
+  ));
+}
+
+function Block({ block, lead }: { block: CaseStudyBlock; lead: boolean }) {
   if (block.kind === "figure") {
     const Figure = FIGURES[block.figure];
-    return (
-      <div className="min-w-0 lg:col-span-2">
-        <Figure {...block} />
-      </div>
-    );
+    return <Figure {...block} />;
   }
 
   if (block.kind === "list") {
     return (
-      <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2 lg:col-start-2">
+      <dl className="my-3 grid gap-x-12 gap-y-8 sm:grid-cols-2">
         {block.items.map((item) => (
-          <div key={item.term} className="border-t border-line-strong pt-4">
-            <dt className="font-medium text-ink">{item.term}</dt>
-            <dd className="mt-2 max-w-measure text-ink-muted">
-              <Figures text={item.text} />
+          // Without bars of its own, a term next to ones that have them still lines up with its text.
+          <div key={item.term}>
+            <dt className="text-h3 font-extrabold text-balance text-ink">{item.term}</dt>
+            <dd className="mt-2 text-ink-muted">
+              {item.bars ? <Bars bars={item.bars} /> : null}
+              <Figures text={item.text} figures={marked(item.figure)} />
             </dd>
           </div>
         ))}
@@ -32,34 +43,23 @@ function Block({ block }: { block: CaseStudyBlock }) {
   }
 
   return (
-    <p className="max-w-measure text-ink-muted lg:col-start-2">
-      <Figures text={block.text} />
+    <p className={lead ? "max-w-[44rem] text-lead text-ink" : "max-w-[44rem] text-ink-muted"}>
+      <Figures text={block.text} figures={marked(block.figure)} />
     </p>
   );
 }
 
-/** A longer project write-up: one card per one-word heading. */
+export const sectionId = (heading: string) => `case-${heading.toLowerCase()}`;
+
+/** A longer project write-up: one band per one-word heading, each opening with its main sentence in larger type. */
 export default function CaseStudy({ study }: { study: CaseStudyData }) {
-  return (
-    <div className="flex flex-col gap-6">
-      {study.sections.map((section) => (
-        <section
-          key={section.heading}
-          data-reveal
-          aria-labelledby={`case-${section.heading.toLowerCase()}`}
-          className="grid content-start gap-6 rounded-card border border-line bg-surface p-(--space-card) lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-x-16"
-        >
-          <h2
-            id={`case-${section.heading.toLowerCase()}`}
-            className="self-start text-h3 font-medium lg:col-start-1 lg:row-start-1"
-          >
-            {section.heading}
-          </h2>
-          {section.blocks.map((block, i) => (
-            <Block key={i} block={block} />
-          ))}
-        </section>
-      ))}
-    </div>
-  );
+  return study.sections.map((section, s) => (
+    <Band key={section.heading} headingId={sectionId(section.heading)} heading={section.heading} tone={s % 2 ? "surface" : "page"}>
+      <div className="flex flex-col gap-5">
+        {section.blocks.map((block, i) => (
+          <Block key={i} block={block} lead={i === 0} />
+        ))}
+      </div>
+    </Band>
+  ));
 }

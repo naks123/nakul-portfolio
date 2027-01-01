@@ -2,6 +2,17 @@
 
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
+import Container from "@/components/Container";
+
+function Note({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="bg-surface py-14">
+      <Container>
+        <p className="text-lead">{children}</p>
+      </Container>
+    </div>
+  );
+}
 
 /*
  * Every project shares one route, so importing RiskDemo from the page would put
@@ -12,7 +23,7 @@ import { Suspense } from "react";
 const RiskDemo = dynamic(() =>
   // Without this, a demo that fails to load would take the whole page down with it.
   import("./RiskDemo").catch(() => ({
-    default: () => <p className="mb-6 text-ink-muted">The demo did not load. Reload the page to try again.</p>,
+    default: () => <Note>The demo did not load. Reload the page to try again.</Note>,
   })),
 );
 
@@ -22,12 +33,12 @@ export default function RiskDemoLoader() {
   // It also means that the demo only appears with JavaScript, so the note sits outside.
   return (
     <>
-      <noscript>
-        <p className="mb-6 text-ink-muted">The risk demo needs JavaScript.</p>
-      </noscript>
       <Suspense>
         <RiskDemo />
       </Suspense>
+      <noscript>
+        <Note>The risk demo needs JavaScript.</Note>
+      </noscript>
     </>
   );
 }

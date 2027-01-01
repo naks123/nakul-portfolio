@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { TONES } from "@/components/AccentMark";
-import Container from "@/components/Container";
-import PageHeader from "@/components/PageHeader";
-import ProjectCard, { projectGridClass } from "@/components/ProjectCard";
+import Feature, { Features } from "@/components/Feature";
+import Figures from "@/components/Figures";
+import { ProjectPicture } from "@/components/Pictures";
+import Strip from "@/components/scene/Strip";
+import TextLink from "@/components/TextLink";
+import Words from "@/components/Words";
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -15,20 +17,37 @@ export const metadata: Metadata = pageMetadata({
 
 export default function ProjectsPage() {
   return (
-    <Container className="pb-(--space-section) print:pb-0">
-      <PageHeader title="Projects" />
-      <div className={projectGridClass(projects.length)}>
-        {projects.map((project, i) => (
-          <ProjectCard
-            key={project.slug}
-            project={project}
-            tone={TONES[(i + 1) % TONES.length]}
-            index={i}
-            featured={i === 0 && projects.length % 2 === 1}
-            heading="h2"
-          />
-        ))}
+    <>
+      <Strip view="projects" title="Projects" />
+      <div className="py-14 sm:py-20">
+        <Features>
+          {projects.map((project) => (
+            <Feature
+              key={project.slug}
+              heading="h2"
+              title={project.name}
+              href={`/projects/${project.slug}`}
+              meta={[project.context?.replace(" · ", ", "), project.dates?.replaceAll(" ", "\u00a0")]}
+              picture={<ProjectPicture project={project} />}
+              links={
+                <>
+                  <TextLink href={`/projects/${project.slug}`}>{project.riskDemo ? "Try the risk demo" : project.caseStudy ? "How it was built" : "About the task"}</TextLink>
+                  {project.demo ? <TextLink href={project.demo}>Live app ↗</TextLink> : null}
+                  {project.repo ? <TextLink href={project.repo}>Source on GitHub ↗</TextLink> : null}
+                </>
+              }
+            >
+              <p>
+                <Words>{project.summary}</Words>
+              </p>
+              <p>
+                <Figures {...project.result} />
+              </p>
+              <p className="text-label font-semibold text-ink">{project.tech.join(", ")}</p>
+            </Feature>
+          ))}
+        </Features>
       </div>
-    </Container>
+    </>
   );
 }

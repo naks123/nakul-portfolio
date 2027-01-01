@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { projectView, VIEWS } from "@/components/scene/views";
 import { getProject, projects } from "@/content/projects";
 import { ogContentType, ogSize, renderOgImage } from "@/lib/og";
 
@@ -30,6 +31,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return renderOgImage({
     title: project.name,
     line: project.card.line,
-    facts: project.card.facts,
+    car: VIEWS[projectView(project.slug)].car,
   });
 }

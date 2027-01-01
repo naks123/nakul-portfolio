@@ -8,10 +8,6 @@ export default function Image() {
   return renderOgImage({
     title: "Experience",
     line: "Three roles in research and software.",
-    facts: [
-      { value: "Purdue VIP", label: "Researcher" },
-      { value: "Purdue EPICS", label: "Design Lead" },
-      { value: "Hack the Future", label: "Developer" },
-    ],
+    car: "pickup",
   });
 }

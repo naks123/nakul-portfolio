@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Container from "@/components/Container";
-import PageHeader from "@/components/PageHeader";
+import Layer from "@/components/scene/Layer";
+import Strip from "@/components/scene/Strip";
+import TextLink from "@/components/TextLink";
 import { now } from "@/content/now";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -13,39 +14,33 @@ export const metadata: Metadata = pageMetadata({
 
 export default function NowPage() {
   return (
-    <Container className="pb-(--space-section)">
-      <PageHeader title="Now">
-        <p data-reveal className="mt-8 max-w-2xl text-lead text-ink-muted">
-          {now.intro}
-        </p>
-        <p data-reveal className="mt-4 text-label text-ink-subtle uppercase">
-          Updated {now.updated}
-        </p>
-      </PageHeader>
+    <>
+      <Strip view="now" title="Now">
+        <p className="mt-2 max-w-[36rem] text-lead font-semibold">{now.intro}</p>
+        <p className="mt-1">Updated {now.updated}</p>
+      </Strip>
 
-      <ol className="flex flex-col gap-6">
-        {now.items.map((item, i) => (
-          <li
-            key={item.label}
-            data-reveal
-            style={{ "--reveal-index": i } as React.CSSProperties}
-            className="grid gap-4 rounded-card border border-line bg-surface p-(--space-card) sm:grid-cols-[12rem_1fr] sm:gap-10 lg:grid-cols-[20rem_1fr] lg:gap-16"
-          >
-            <h2 className="text-label text-ink-subtle uppercase sm:pt-2">{item.label}</h2>
-            <div>
-              <p className="max-w-measure text-prose text-ink-muted">{item.text}</p>
-              {item.href ? (
-                <Link
-                  href={item.href}
-                  className="mt-5 inline-block text-ink pointer-coarse:mt-2 pointer-coarse:py-2.5 underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent"
-                >
-                  {item.linkLabel ?? "More"} →
-                </Link>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Container>
+      <Container className="lane-page">
+        {/* A road down the page. The van keeps its place in the window, so it drives along as you read. */}
+        <div className="lane" aria-hidden="true">
+          <Layer name="van-top" />
+        </div>
+        <div className="flex flex-col gap-16 py-14 sm:gap-24 sm:py-24 print:gap-0">
+          {now.items.map((item, i) => (
+            <section key={item.label} aria-labelledby={`now-${i}`} className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <h2 id={`now-${i}`} className="text-display font-extrabold">
+                {item.label}
+              </h2>
+              <div className="lg:pt-2">
+                <p className="text-lead">{item.text}</p>
+                <p className="mt-3">
+                  <TextLink href={item.href}>{item.linkLabel}</TextLink>
+                </p>
+              </div>
+            </section>
+          ))}
+        </div>
+      </Container>
+    </>
   );
 }

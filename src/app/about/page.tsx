@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
+import Band from "@/components/Band";
 import Container from "@/components/Container";
+import CopyEmail from "@/components/CopyEmail";
 import JsonLd from "@/components/JsonLd";
-import PageHeader from "@/components/PageHeader";
-import Pill from "@/components/Pill";
-import TagList from "@/components/TagList";
+import RoadOut from "@/components/scene/RoadOut";
+import Strip from "@/components/scene/Strip";
+import { linkClass } from "@/components/TextLink";
 import { about } from "@/content/about";
 import { education } from "@/content/education";
 import { profile } from "@/content/profile";
@@ -15,7 +17,7 @@ import { aboutJsonLd } from "@/lib/structured-data";
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "Nakul Iyer is a Computer Engineering student at Purdue University. Coursework, technical skills, resume, and contact details.",
+    "Nakul Iyer is a Computer Engineering student at Purdue University. Coursework, technical skills, and contact details.",
   path: "/about",
 });
 
@@ -25,111 +27,71 @@ const contact = [
   { label: "LinkedIn", value: profile.linkedinLabel, href: profile.linkedin, external: true },
   { label: "GitHub", value: profile.githubLabel, href: profile.github, external: true },
   { label: "Devpost", value: profile.devpostLabel, href: profile.devpost, external: true },
-  { label: "Resume", value: "Download PDF", href: profile.resume, external: true },
 ];
-
-const card = "rounded-card border border-line bg-surface p-(--space-card)";
-const sectionLabel = "text-label text-ink-subtle uppercase";
 
 export default function AboutPage() {
   return (
-    <Container className="pb-(--space-section) print:pb-0">
+    <>
       <JsonLd data={aboutJsonLd} />
-      <PageHeader title="About">
-        <p data-reveal className="mt-8 max-w-2xl text-lead text-ink-muted">
-          {about.intro}
-        </p>
-      </PageHeader>
+      <Strip view="about" title="About">
+        <p className="mt-2 max-w-[36rem] text-lead font-semibold">{about.intro}</p>
+      </Strip>
 
-      <div className="flex flex-col gap-6">
-        <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
-          <section data-reveal className={card} aria-labelledby="approach">
-            <h2 id="approach" className={sectionLabel}>
-              Approach
-            </h2>
-            <div className="mt-6 flex max-w-measure flex-col gap-4 text-prose text-ink-muted">
-              {about.approach.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </section>
-
-          <section
-            data-reveal
-            style={{ "--reveal-index": 1 } as React.CSSProperties}
-            className={`${card} flex flex-col`}
-            aria-labelledby="next"
-          >
-            <h2 id="next" className={sectionLabel}>
-              Next
-            </h2>
-            <p className="mt-6 text-lead text-ink">{about.lookingFor}</p>
-            <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-8">
-              <Pill href={`mailto:${profile.email}`}>Email me</Pill>
-              <Pill href={profile.resume} variant="outline" external>
-                Resume ↗
-              </Pill>
-            </div>
-          </section>
+      <Band headingId="approach" heading="Approach">
+        <div className="flex max-w-[44rem] flex-col gap-5 text-lead">
+          {about.approach.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
+      </Band>
 
-        <section data-reveal className={card} aria-labelledby="education">
-          <h2 id="education" className={sectionLabel}>
-            Education
-          </h2>
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
-            <div>
-              <p className="text-h3 font-medium">{education.school}</p>
-              <p className="mt-2 text-lead text-ink-muted">{education.degree}</p>
+      <Band headingId="education" heading="Education" tone="panel">
+        <p className="text-h2 font-extrabold">{education.school}</p>
+        <p className="mt-1 text-lead font-semibold">{education.degree}</p>
+        <p className="font-semibold">
+          {education.start} – {education.end}, {education.location}
+        </p>
+        <h3 className="mt-8 text-h3 font-extrabold">Coursework</h3>
+        <ul className="mt-2 grid max-w-[44rem] gap-x-10 gap-y-1 sm:grid-cols-2">
+          {education.coursework.map((course) => (
+            <li key={course}>{course}</li>
+          ))}
+        </ul>
+      </Band>
+
+      <Band headingId="skills" heading="Skills">
+        <dl className="grid gap-x-12 gap-y-8 sm:grid-cols-3">
+          {skills.map((group) => (
+            <div key={group.label}>
+              <dt className="text-h3 font-extrabold">{group.label}</dt>
+              <dd className="mt-2 text-ink-muted">
+                <ul className="flex flex-wrap gap-x-4 sm:flex-col">
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
-            <p className="shrink-0 text-ink-muted">
-              {education.start} – {education.end} · {education.location}
-            </p>
-          </div>
-          <div className="mt-8 border-t border-line pt-8">
-            <p className={sectionLabel}>Coursework</p>
-            <div className="mt-4">
-              <TagList items={education.coursework} />
-            </div>
-          </div>
-        </section>
+          ))}
+        </dl>
+      </Band>
 
-        <section aria-labelledby="skills">
-          <h2 id="skills" className="sr-only">
-            Skills
-          </h2>
-          <div className="grid gap-6 lg:grid-cols-3">
-            {skills.map((group, i) => (
-              <div
-                key={group.label}
-                data-reveal
-                style={{ "--reveal-index": i } as React.CSSProperties}
-                className={card}
-              >
-                <h3 className={sectionLabel}>{group.label}</h3>
-                <div className="mt-6">
-                  <TagList items={group.items} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section data-reveal className={card} aria-labelledby="contact">
-          <h2 id="contact" className={sectionLabel}>
+      <section id="contact" aria-labelledby="contact-heading" className="road-out on-sky">
+        <RoadOut />
+        <Container className="relative pt-16 pb-4 sm:pt-20">
+          <div className="sky-words">
+          <h2 id="contact-heading" className="text-display font-extrabold">
             Contact
           </h2>
-          <dl className="mt-4">
+          <p className="mt-3 max-w-[36rem] text-lead font-semibold">{about.lookingFor}</p>
+          <dl className="mt-6 flex flex-col gap-2 pointer-coarse:gap-0">
             {contact.map((row) => (
-              <div
-                key={row.label}
-                className="grid gap-1 border-b border-line py-5 pointer-coarse:py-3 last:border-b-0 sm:grid-cols-[12rem_1fr] sm:items-baseline"
-              >
-                <dt className="text-ink-subtle">{row.label}</dt>
-                <dd>
+              <div key={row.label} className="flex flex-wrap items-baseline gap-x-6">
+                <dt className="w-[5.5rem]">{row.label}</dt>
+                <dd className="flex min-w-0 flex-[1_1_12rem] flex-wrap items-center gap-x-4 gap-y-1">
                   <a
                     href={row.href}
-                    className="inline-block text-lead break-words text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--duration-hover) hover:decoration-accent pointer-coarse:py-2.5"
+                    className={`${linkClass} min-w-0 font-semibold wrap-anywhere`}
                     {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   >
                     {/* A long address may wrap after a slash. */}
@@ -140,12 +102,14 @@ export default function AboutPage() {
                       </Fragment>
                     ))}
                   </a>
+                  {row.label === "Email" ? <CopyEmail email={profile.email} /> : null}
                 </dd>
               </div>
             ))}
           </dl>
-        </section>
-      </div>
-    </Container>
+          </div>
+        </Container>
+      </section>
+    </>
   );
 }

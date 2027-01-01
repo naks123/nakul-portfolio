@@ -1,0 +1,577 @@
+/*
+ * Places the layers of the pixel scenes. All lengths are scene pixels times --px,
+ * a whole number of CSS pixels, so the art stays sharp on every screen. The
+ * ground is measured from the bottom edge and the sky fills what is left.
+ *
+ * src/lib/drive.ts reads the positions of the layers from here.
+ *
+ * The words stand in the sky, and nothing comes near them, at any size of the
+ * window and at any moment of the drive. Three rules see to that:
+ *
+ * 1. Nothing on land is higher than LAND_TOP (34) rows above the horizon
+ *    (scripts/make-scene.mjs), and the words end --glow rows above it. That is
+ *    34 rows plus at least 16px, so --glow is set together with --px.
+ * 2. Beside the words (from 64rem) the big cloud, the moon and the stars start
+ *    at --aside, 16px after the widest line can end.
+ * 3. Otherwise they stay below the same line as the land.
+ *
+ * tests/smoke.test.mjs checks the pixels behind the words.
+ */
+
+:root {
+  --px: 3px;
+  --ground: 67; /* rows from the bottom of a scene to the horizon */
+  --glow: 40; /* rows above the horizon that are kept clear of text */
+}
+@media (min-width: 48rem) and (min-height: 44rem) {
+  :root {
+    --px: 4px;
+    --glow: 38;
+  }
+}
+@media (min-width: 105rem) and (min-height: 56rem) {
+  :root {
+    --px: 5px;
+    --glow: 38;
+  }
+}
+@media (min-width: 150rem) and (min-height: 70rem) {
+  :root {
+    --px: 7px;
+    --glow: 37;
+  }
+}
+@media (max-height: 30rem) {
+  :root {
+    --px: 2px;
+    --glow: 42;
+  }
+}
+
+/* The smallest phones: room for the car and the cars to pick from. */
+@media (max-width: 22rem) and (max-height: 39rem) {
+  :root {
+    --px: 2px;
+    --glow: 42;
+  }
+}
+
+/* The top of the inner pages: smaller, and without the lower half of the grass. */
+.strip {
+  --px: 2px;
+  --glow: 42;
+  --sunk: 16; /* rows of it below the edge */
+  position: relative;
+  padding-bottom: calc((var(--ground) + var(--glow) - var(--sunk)) * var(--px));
+}
+.strip .scene-still {
+  bottom: calc(-1 * var(--sunk) * var(--px));
+}
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  .strip {
+    --px: 3px;
+    --glow: 40;
+  }
+}
+@media (min-width: 105rem) and (min-height: 56rem) {
+  .strip {
+    --px: 4px;
+    --glow: 38;
+  }
+}
+
+/* The words: where their column starts, and how wide their widest line can be (--words). */
+.strip,
+.drive-hero,
+.road-out {
+  --text-start: max(var(--space-gutter), (100% - var(--container-page)) / 2 + var(--space-gutter));
+}
+.sky-words {
+  max-width: var(--words);
+  padding-bottom: 0.4rem; /* the letters of a title reach out of their line */
+}
+.strip {
+  --words: 42rem;
+}
+.drive-hero {
+  --words: 42rem;
+}
+@media (min-width: 105rem) {
+  .drive-hero {
+    --words: 50rem;
+  }
+}
+.road-out {
+  --words: 36rem;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: paint;
+  background: var(--sky);
+}
+.scene-still {
+  position: absolute;
+  inset: 0;
+}
+/* Behind the pictures, which may come in late: the grass, the road and the field. */
+.strip .scene-still,
+.drive .scene-still {
+  --field: #eeab24;
+  background: linear-gradient(to top, #17533a calc(22 * var(--px)), #464e71 0 calc(43 * var(--px)), var(--field) 0 calc(66 * var(--px)), #0000 0);
+}
+html[data-theme="dark"] :is(.strip, .drive) .scene-still {
+  --field: #2b457c;
+  background: linear-gradient(to top, #0b302f calc(22 * var(--px)), #182047 0 calc(43 * var(--px)), var(--field) 0 calc(66 * var(--px)), #0000 0);
+}
+.strip .scene-still:has([data-layer="beans"]) {
+  --field: #4b9b50;
+}
+html[data-theme="dark"] .strip .scene-still:has([data-layer="beans"]) {
+  --field: #215070;
+}
+.layer {
+  position: absolute;
+  bottom: calc(var(--from, 0) * var(--px));
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+  background: var(--day) 0 0 / calc(var(--w) * var(--px)) calc(var(--h) * var(--px)) repeat-x;
+  image-rendering: pixelated;
+}
+html[data-theme="dark"] .layer {
+  background-image: var(--night);
+}
+.layer[data-tiled] {
+  right: 0;
+  left: 0;
+  width: auto;
+}
+
+/* Places on the pixel grid. Browsers without round() may be off by part of a pixel. */
+.scene {
+  --mid: 50%;
+  --car: var(--mid);
+  --aside: calc(var(--text-start) + var(--words) + 16px);
+  --margin: max(0px, var(--text-start) - 16px);
+}
+/* The whole barrier stands in front of the car, also on the narrowest phones. */
+.strip .scene[data-closed] {
+  --car: min(var(--mid), 100% - 96 * var(--px));
+}
+/* In a wide strip the car stands off to one side. */
+@media (min-width: 48rem) {
+  .strip .scene {
+    --car: var(--at);
+  }
+}
+@supports (left: round(down, 50%, 1px)) {
+  .scene {
+    --mid: round(down, 50%, var(--px));
+    --aside: round(up, var(--text-start) + var(--words) + 16px, var(--px));
+    --margin: round(down, max(0px, var(--text-start) - 16px), var(--px));
+  }
+  .strip .scene[data-closed] {
+    --car: round(down, min(50%, 100% - 96 * var(--px)), var(--px));
+  }
+  @media (min-width: 48rem) {
+    .strip .scene {
+      --car: round(down, var(--at), var(--px));
+    }
+  }
+}
+
+/* ─────────────── Sky ─────────────── */
+.layer[data-layer^="sky"] {
+  --from: var(--ground);
+}
+.layer[data-layer="sky-tall"] {
+  display: none;
+}
+/* In a low strip the picture would start with a lighter band than the header's. Six rows of dots, from a quarter to three quarters, lead into it. */
+.strip .layer[data-layer="sky"] {
+  top: 0;
+  height: auto;
+  background-position: 0 100%;
+  --dots: calc(4 * var(--px)) var(--px) repeat-x;
+  --one: linear-gradient(90deg, #000 25%, #0000 0);
+  --two: linear-gradient(90deg, #000 25%, #0000 0 50%, #000 0 75%, #0000 0);
+  --three: linear-gradient(90deg, #000 75%, #0000 0);
+  mask:
+    var(--one) 0 0 / var(--dots),
+    var(--one) calc(2 * var(--px)) var(--px) / var(--dots),
+    var(--two) 0 calc(2 * var(--px)) / var(--dots),
+    var(--two) var(--px) calc(3 * var(--px)) / var(--dots),
+    var(--three) 0 calc(4 * var(--px)) / var(--dots),
+    var(--three) calc(2 * var(--px)) calc(5 * var(--px)) / var(--dots),
+    linear-gradient(#000, #000) 0 calc(6 * var(--px)) / 100% 100% no-repeat;
+}
+@supports (left: round(down, 50%, 1px)) {
+  .strip .layer[data-layer="sky"] {
+    top: calc(100% - round(up, 100%, var(--px)));
+  }
+}
+/* Stars: a band between the words and the land, and the sky on both sides of the words. */
+.layer[data-layer="stars-low"] {
+  --from: calc(var(--ground) + var(--glow) - 42);
+}
+.layer[data-layer="stars-left"],
+.layer[data-layer="stars-right"] {
+  top: 0;
+  bottom: auto;
+}
+.layer[data-layer="stars-left"] {
+  right: auto;
+  width: var(--margin);
+}
+.layer[data-layer="stars-right"] {
+  display: none;
+  left: var(--aside);
+}
+@supports (left: round(down, 50%, 1px)) {
+  .layer[data-layer="stars-left"],
+  .layer[data-layer="stars-right"] {
+    top: calc(100% - round(up, 100%, var(--px)));
+  }
+}
+.layer[data-layer="cloudlets"] {
+  --from: 71;
+}
+/* On narrow screens the words fill the width, so the big cloud and the moon stand under them. */
+.layer[data-layer="cloud"] {
+  --from: calc(var(--ground) + var(--glow) - 103);
+  left: calc(var(--mid) - 98 * var(--px));
+}
+.layer[data-layer="moon"] {
+  --from: calc(var(--ground) + var(--glow) - 32);
+  left: calc(var(--mid) - 32 * var(--px));
+}
+.layer[data-layer="glints"] {
+  display: none;
+}
+
+/* ─────────────── Land and road ─────────────── */
+.layer[data-layer="ridge"] {
+  --from: 66;
+}
+/* The tiles start one width to the left, so that the barn can be placed from the middle of the window. */
+.layer[data-layer="farms"] {
+  --from: 65;
+  --barn: 246;
+  left: calc(var(--mid) - (var(--barn) + 768) * var(--px));
+}
+.layer[data-layer="field"],
+.layer[data-layer="beans"] {
+  --from: 46;
+  left: calc(var(--mid) - 600 * var(--px));
+}
+.layer[data-layer="poles"] {
+  --from: 45;
+  left: calc(-20 * var(--px));
+}
+.layer[data-layer="road"] {
+  --from: 21;
+}
+.layer[data-layer="out"] {
+  left: calc(var(--mid) - 360 * var(--px));
+}
+
+/* Tall, narrow windows leave more sky under the text: a longer, slower glow over the horizon fills it. */
+@media (max-width: 63.99rem) and (min-height: 46rem) {
+  .drive-hero {
+    --glow: 58;
+  }
+  .drive .layer[data-layer="sky"] {
+    display: none;
+  }
+  .drive .layer[data-layer="sky-tall"] {
+    display: block;
+  }
+}
+
+/* Beside the words there is room for the whole cloud. Its left end is low and may reach under them:
+   only from column 57 on does it stand higher than the land, and that part keeps to --aside. */
+@media (min-width: 64rem) {
+  .scene {
+    --cloud-left: max(var(--mid) + var(--cloud, -10) * var(--px), var(--aside) - 57 * var(--px));
+  }
+  .layer[data-layer="cloud"] {
+    --from: 65;
+    left: var(--cloud-left);
+  }
+  /* In a low strip it sinks behind the land, so that its top stays whole. */
+  .strip .layer[data-layer="cloud"] {
+    bottom: min(52 * var(--px), 100% - (var(--h) - 4) * var(--px));
+  }
+  @supports (left: round(down, 50%, 1px)) {
+    .strip .layer[data-layer="cloud"] {
+      bottom: round(down, min(52 * var(--px), 100% - (var(--h) - 4) * var(--px)), var(--px));
+    }
+  }
+  .layer[data-layer="moon"] {
+    --from: 129;
+    left: calc(var(--cloud-left) + 72 * var(--px));
+  }
+  .strip .layer[data-layer="moon"] {
+    --from: calc(var(--ground) + var(--glow) - 32);
+    left: calc(var(--cloud-left) + 26 * var(--px)); /* clear of the cloud */
+  }
+  .layer[data-layer="glints"] {
+    --from: 106;
+    display: block;
+    left: calc(var(--cloud-left) + 60 * var(--px));
+  }
+  .layer[data-layer="stars-right"] {
+    display: block;
+  }
+  .layer[data-layer="farms"] {
+    --barn: 160;
+  }
+}
+
+.layer[data-layer="barrier"] {
+  --from: 27;
+  left: calc(var(--car) + 52 * var(--px));
+}
+
+/* ─────────────── Car ─────────────── */
+.scene-car {
+  --left: calc(var(--car) - var(--half) * var(--px));
+  position: absolute;
+  bottom: calc(27 * var(--px));
+  left: var(--left);
+  width: calc(var(--cols) * var(--px));
+  height: calc(var(--rows) * var(--px));
+}
+.scene-still .scene-car::before {
+  content: "";
+  position: absolute;
+  inset: auto calc(3 * var(--px)) calc(-1 * var(--px));
+  height: calc(2 * var(--px));
+  background: #2c3250;
+}
+html[data-theme="dark"] .scene-still .scene-car::before {
+  background: #0d1330;
+}
+.scene-still .scene-car > svg {
+  position: relative;
+}
+.layer[data-layer="beam"] {
+  --from: calc(27 + var(--rows) - var(--lamp-y) + 8 - var(--h));
+  left: calc(var(--car) + (var(--lamp-x) - var(--half)) * var(--px));
+}
+.scene-press {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.scene-press:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #0b1338;
+}
+
+/* ─────────────── Canvas ─────────────── */
+.scene-canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
+  visibility: hidden;
+}
+.scene[data-live] .scene-canvas {
+  visibility: visible;
+}
+.scene[data-live] .scene-still {
+  visibility: hidden;
+}
+
+/* ─────────────── Controls, on the grass ─────────────── */
+.scene-controls {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  height: calc(18 * var(--px));
+  color: #fff;
+  /* Larger text in the browser's settings can't grow past the strip of grass, or the last cars would be cut off. */
+  font-size: min(0.9375rem, 9 * var(--px), 4vw);
+  line-height: 1.34;
+}
+.scene-hint {
+  margin-left: auto;
+  color: var(--on-grass);
+}
+.scene-pause {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 -1rem 0 0.25rem; /* the icon, not its larger press area, meets the margin */
+  cursor: pointer;
+}
+.scene-pause svg {
+  width: 12px;
+  height: 12px;
+}
+.scene[data-failed] .scene-pause {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .scene-hint {
+    display: none;
+  }
+  .scene-pause {
+    margin-left: auto;
+  }
+}
+
+/* Short windows have the smallest pixels, and with them the lowest strip: keep the words below the tufts. */
+@media (max-height: 30rem), (max-width: 22rem) and (max-height: 39rem) {
+  .scene-controls {
+    padding-top: 6px;
+  }
+}
+
+/* Underline variant of affectUI's segmented control (MIT, notice in
+   ../vendor/segmented-control.tsx). */
+.seg {
+  position: relative;
+  display: flex;
+  /* Each label carries half of the gap on either side as press area. The outer
+     halves hang over the margin, so that the first label meets it. */
+  margin-inline: -11px;
+}
+.seg-option {
+  min-height: 44px;
+  padding: 8px 11px;
+  color: var(--on-grass);
+  cursor: pointer;
+}
+.seg-option[aria-checked="true"] {
+  color: #fff;
+  font-weight: 700;
+}
+/* The bold label takes no more room than the plain one. */
+.seg-option > span {
+  display: inline-grid;
+}
+@media (max-width: 23rem) {
+  .scene-controls {
+    font-size: min(0.8125rem, 4vw);
+  }
+  .seg-option {
+    padding-inline: 8px;
+  }
+  .seg {
+    margin-inline: -8px;
+  }
+}
+@media (hover: hover) {
+  .seg-option:enabled:hover {
+    color: #fff;
+  }
+}
+.seg-line {
+  position: absolute;
+  bottom: 0.4375rem;
+  height: 3px;
+  background: #ffc62e;
+  pointer-events: none;
+  transition:
+    left 220ms cubic-bezier(0.25, 0.9, 0.3, 1),
+    right 220ms cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+/* The edge that faces the target leads, the other one trails. */
+.seg-line[data-dir="right"] {
+  transition-duration: 220ms, 150ms;
+}
+.seg-line[data-dir="left"] {
+  transition-duration: 150ms, 220ms;
+}
+.scene :focus-visible {
+  outline-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-line {
+    transition: none;
+  }
+  /* Nothing moves, so there is nothing to pause. */
+  .scene-pause {
+    display: none;
+  }
+}
+/* Forced colors drop backgrounds, and with them the line under the picked car. */
+@media (forced-colors: active) {
+  .seg-line {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .scene-pause {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+@media print {
+  .scene {
+    display: none;
+  }
+}
+
+/* ─────────────── The Now page ─────────────── */
+/* The Now page: a road down the left side. The van stays put in the window while the road moves. */
+.lane-page {
+  display: grid;
+  grid-template-columns: calc(24 * var(--lane)) minmax(0, 1fr);
+  column-gap: clamp(1.25rem, 5vw, 5rem);
+}
+.lane {
+  --px: var(--lane);
+  background:
+    repeating-linear-gradient(#ffc62e 0 calc(12 * var(--lane)), transparent 0 calc(30 * var(--lane))) center top / var(--lane) 100% no-repeat,
+    linear-gradient(90deg, #464e71 var(--lane), #f3f6fb 0 calc(2 * var(--lane)), #464e71 0 calc(22 * var(--lane)), #f3f6fb 0 calc(23 * var(--lane)), #464e71 0);
+}
+html[data-theme="dark"] .lane {
+  background:
+    repeating-linear-gradient(#c99a35 0 calc(12 * var(--lane)), transparent 0 calc(30 * var(--lane))) center top / var(--lane) 100% no-repeat,
+    linear-gradient(90deg, #0d1330 var(--lane), #8d9bd0 0 calc(2 * var(--lane)), #0d1330 0 calc(22 * var(--lane)), #8d9bd0 0 calc(23 * var(--lane)), #0d1330 0);
+}
+.lane .layer {
+  position: sticky;
+  top: 42vh;
+  bottom: auto;
+  margin: calc(20 * var(--lane)) calc(3.5 * var(--lane)) calc(8 * var(--lane));
+}
+
+@media print {
+  .lane-page {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lane .layer {
+    position: static;
+  }
+}
+
+/* ─────────────── Footer ─────────────── */
+.footer-grass {
+  --px: 3px;
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: calc(13 * var(--px));
+  overflow: hidden;
+  pointer-events: none;
+}
+.footer-grass .layer {
+  bottom: calc(-18 * var(--px));
+}
+main:has(.road-out) + .site-footer .footer-grass {
+  display: none;
+}

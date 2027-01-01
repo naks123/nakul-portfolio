@@ -1,12 +1,12 @@
 export type SkillGroup = {
-  /** "Languages", "Libraries", or "Tools". The home page marquee leaves out "Tools" by this name. */
+  /** "Languages", "Libraries", or "Tools". */
   label: string;
   items: string[];
 };
 
 /**
  * Each group runs from most to least relevant to software, ML, and quant roles.
- * The home page marquee and the jump menu read this list too. Only add a skill
+ * The jump menu reads this list too. Only add a skill
  * that real work backs up.
  */
 export const skills: SkillGroup[] = [

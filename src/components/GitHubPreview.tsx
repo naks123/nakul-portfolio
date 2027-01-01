@@ -2,8 +2,8 @@ import ContributionGraph from "@/components/ContributionGraph";
 import { profile } from "@/content/profile";
 import { getContributions, getRecentPushes, relativeDate } from "@/lib/github";
 
-/* Contents of the hover card on the GitHub icon. Renders nothing if GitHub
-   is unreachable, so the icon simply behaves as a plain link. */
+/* Contents of the hover card on the GitHub link. Renders nothing if GitHub
+   is unreachable, so the link simply behaves as a plain link. */
 export default async function GitHubPreview() {
   const [contributions, pushes] = await Promise.all([
     getContributions(profile.githubUser),
@@ -13,7 +13,7 @@ export default async function GitHubPreview() {
   if (!contributions) return null;
 
   return (
-    <div className="w-max rounded-[1.25rem] border border-line bg-surface p-5 text-left shadow-(--shadow-pop)">
+    <div className="on-page w-max rounded-card border border-line-strong bg-bg p-5 text-left shadow-(--shadow-pop)">
       <div className="mb-3 flex items-baseline justify-between gap-6 text-xs">
         <span className="font-medium text-ink">@{profile.githubUser}</span>
         <a

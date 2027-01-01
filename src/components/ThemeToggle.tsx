@@ -7,18 +7,18 @@ type Theme = "dark" | "light";
 const STORAGE_KEY = "theme";
 const CHANGE_EVENT = "themechange";
 
-/** Dark is the default (no attribute); light sets data-theme="light" on <html>. */
+/** Light is the default (no attribute); dark sets data-theme="dark" on <html>. */
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
   // Switch every color in the same frame: without this, elements with
   // transition-colors fade over --duration-hover while the rest snap.
   root.classList.add("theme-switching");
-  if (theme === "light") root.dataset.theme = "light";
+  if (theme === "dark") root.dataset.theme = "dark";
   else delete root.dataset.theme;
-  // Created by the theme script in layout.tsx. Matches --color-bg in globals.css.
+  // Created by the theme script in layout.tsx. Matches --sky in globals.css.
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "light" ? "#f7f3ec" : "#000000");
+    ?.setAttribute("content", theme === "dark" ? "#0b1338" : "#1a4bb0");
   void root.offsetHeight; // apply the new colors while transitions are off
   requestAnimationFrame(() => root.classList.remove("theme-switching"));
 }
@@ -27,7 +27,7 @@ function subscribe(onChange: () => void) {
   // Another tab changed the theme: follow it.
   const onStorage = (event: StorageEvent) => {
     if (event.key !== STORAGE_KEY) return;
-    applyTheme(event.newValue === "light" ? "light" : "dark");
+    applyTheme(event.newValue === "dark" ? "dark" : "light");
     onChange();
   };
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -38,10 +38,10 @@ function subscribe(onChange: () => void) {
   };
 }
 
-const clientTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
-const serverTheme = (): Theme => "dark";
+const clientTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+const serverTheme = (): Theme => "light";
 
-/** Light/dark switch. The choice is remembered; the script in layout.tsx applies it before first paint. */
+/** Day/night switch. The choice is remembered; the script in layout.tsx applies it before first paint. */
 export default function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, clientTheme, serverTheme);
   const next: Theme = theme === "dark" ? "light" : "dark";
@@ -62,7 +62,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="needs-js grid size-9 place-items-center rounded-pill border border-line-strong text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink pointer-coarse:size-11"
+      className="needs-js grid size-9 place-items-center rounded-card border border-line text-ink-muted transition-colors duration-(--duration-hover) hover:border-ink hover:text-ink pointer-coarse:size-11"
     >
       {theme === "dark" ? (
         // Sun: switch to light.
